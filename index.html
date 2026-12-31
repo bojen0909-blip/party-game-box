@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>派對遊戲盒｜11款全家聚會遊戲 App（含誰是臥底・Emoji猜謎・狼人殺・阿瓦隆）</title>
-  <meta name="description" content="可愛搞笑 11 合 1 全家派對遊戲盒！內含誰是臥底、Emoji猜謎、狼人殺、阿瓦隆、前奏猜歌、30秒默契大考驗、終極密碼、海龜湯、節奏拍手接龍、我從來沒有、表情包模仿大賽，支援 QR Code 開房與 iPhone 加入主畫面離線暢玩！" />
+  <title>派對遊戲盒｜25款全家聚會遊戲 App（含誰是臥底・諧音梗挑戰・Emoji猜謎・賓果・估價王）</title>
+  <meta name="description" content="可愛搞笑 25 合 1 全家派對遊戲盒！內含誰是臥底、諧音梗挑戰、Emoji猜謎、派對賓果、台灣估價王、十八啦、吹牛骰、畫畫接力、唬爛研究所、幹話擂台、暗令、反應三合一、狼人殺、阿瓦隆、前奏猜歌與萬用工具箱，100% 免費離線支援 QR Code 開房與 iPhone 主畫面 App！" />
 
   <!-- iOS Safari PWA / 加入主畫面做成 App 核心設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -43,11 +43,15 @@
         <img src="./icons/icon-192.png" alt="派對遊戲盒圖示" class="brand-icon" />
         <div class="brand-text">
           <span class="brand-title">派對遊戲盒</span>
-          <span class="brand-sub" id="topbar-subtitle">11 合 1 歡樂聚會</span>
+          <span class="brand-sub" id="topbar-subtitle">25 合 1 歡樂聚會</span>
         </div>
       </button>
 
       <div class="topbar-actions">
+        <button type="button" class="icon-pill" id="btn-open-toolbox" title="派對工具箱：幸運轉盤・隨機分隊・總計分板" aria-label="開啟派對工具箱">
+          <span>🧰</span>
+          <span class="pill-label">工具</span>
+        </button>
         <button type="button" class="icon-pill" id="btn-toggle-bgm" title="開關派對背景配樂" aria-label="開關背景配樂">
           <span id="bgm-icon">🎵</span>
           <span class="pill-label" id="bgm-label">配樂開</span>
@@ -87,15 +91,15 @@
 
           <h1 class="hero-title">今晚玩什麼派對遊戲？</h1>
           <p class="hero-desc">
-            11 款全家＆好友必玩經典桌遊一次擁有！每款皆附 <strong>圖卡＋人聲解說</strong>、<strong>人數選擇</strong>、<strong>主揪開房 QR Code／代碼加入</strong> 與 <strong>超嗨配樂倒數計時</strong>！
+            <strong>25 款</strong>全家＆好友必玩派對桌遊＋<strong>🧰 萬用工具箱</strong>一次擁有！100% 免費免伺服器離線暢玩，每款皆附 <strong>圖卡＋人聲解說</strong>、<strong>人數選擇</strong>、<strong>主揪開房 QR Code／代碼</strong> 與 <strong>超嗨配樂倒數</strong>！
           </p>
 
-          <!-- 通用快速加入房間條（支援全 11 款遊戲房號！） -->
+          <!-- 通用快速加入房間條（支援全 25 款遊戲房號！） -->
           <form class="home-join-bar" id="form-home-join">
             <input
               type="text"
               id="input-home-room"
-              placeholder="🔑 輸入房間代碼（如 UC-…、EM-…、WW-…、AV-…）"
+              placeholder="🔑 輸入房間代碼（如 UC-…、PN-…、BG-…、EM-…）"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
@@ -104,15 +108,24 @@
           </form>
         </div>
 
-        <!-- 11 款遊戲卡片總入口（手機 1-2 欄、平板/Duo 2-3 欄、筆電 4 欄） -->
+        <!-- 25 款遊戲分類篩選條＆卡片總入口 -->
         <div class="section-heading-row">
-          <h2>🎮 選擇要開玩的派對遊戲（11 款全收錄）</h2>
+          <h2>🎮 選擇要開玩的派對遊戲（25 款全收錄）</h2>
           <span class="badge-pill" id="home-theme-chip">🎨 可愛派對</span>
         </div>
+        <div class="home-category-bar" id="home-category-bar" aria-label="篩選遊戲分類"></div>
         <div class="games-launcher-grid" id="games-launcher-grid"></div>
 
         <!-- 底部實用功能快捷列 -->
         <div class="quick-actions-grid">
+          <button type="button" class="quick-tile" id="btn-home-toolbox">
+            <span class="qt-icon">🧰</span>
+            <div class="qt-text">
+              <strong>派對萬用工具箱（3 合 1）</strong>
+              <span>幸運轉盤抽籤・一鍵隨機分隊・今晚總計分板</span>
+            </div>
+          </button>
+
           <button type="button" class="quick-tile" id="btn-home-themes">
             <span class="qt-icon">🎨</span>
             <div class="qt-text">
@@ -124,7 +137,7 @@
           <button type="button" class="quick-tile" id="btn-home-rules">
             <span class="qt-icon">📖</span>
             <div class="qt-text">
-              <strong>8 款遊戲詳細規則大全</strong>
+              <strong>25 款遊戲詳細規則大全</strong>
               <span>隨時查規則、勝負條件與玩法秘訣</span>
             </div>
           </button>
@@ -152,7 +165,7 @@
             <img src="./icons/apple-touch-icon.png" alt="派對遊戲盒 App 圖示" class="ios-banner-icon" />
             <div>
               <strong>把「派對遊戲盒」放到 iPhone 主畫面！</strong>
-              <p>3 秒變身全螢幕獨立 App，出遊斷網照樣玩 8 款遊戲</p>
+              <p>3 秒變身全螢幕獨立 App，出遊斷網照樣玩 25 款遊戲</p>
             </div>
           </div>
           <div class="ios-banner-actions">
@@ -861,6 +874,15 @@
                 <button type="submit" class="btn btn-sm btn-accent">＋新增</button>
               </form>
               <div class="sync-rank-box" id="sync-rank-box">✨ 目前默契稱號：<strong>熱身暖場中…</strong></div>
+              <label class="toggle-row" style="margin-top:10px;">
+                <div><strong>🫠 邊緣人勳章模式（烏合之眾玩法）</strong><small>唯一沒撞詞的獨行俠領走邊緣人牌！</small></div>
+                <input type="checkbox" id="chk-sync-outcast" checked />
+                <span class="toggle-switch"></span>
+              </label>
+              <div class="outcast-badge-box" id="sync-outcast-box">
+                <div id="sync-outcast-status">目前全場都很合群，還沒有人領走 🫠 邊緣人勳章！</div>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-sync-set-outcast" style="margin-top:8px;">🫠 頒發／轉交邊緣人勳章</button>
+              </div>
             </div>
 
             <div class="panel">
@@ -927,6 +949,21 @@
               <input type="number" id="input-bomb-num" inputmode="numeric" placeholder="輸入數字" required />
               <button type="submit" class="btn btn-primary btn-lg" id="btn-bomb-submit">送出猜測！</button>
             </form>
+
+            <!-- 🃏 終極密碼道具卡（迴轉／指定／跳過／偷看） -->
+            <div class="bomb-items-box" id="bomb-items-box">
+              <div class="panel-header" style="margin-bottom:6px;">
+                <strong id="bomb-items-owner">🃏 1 號 的秘密道具卡（剩 2 張）</strong>
+                <small>輪到你時點擊立即發動！</small>
+              </div>
+              <div class="chip-wrap" id="bomb-items-list"></div>
+            </div>
+
+            <label class="toggle-row" style="margin-top:10px;">
+              <div><strong>🃏 開啟終極密碼道具卡模式</strong><small>每人領迴轉／指定／跳過／偷看卡，局勢大反轉！</small></div>
+              <input type="checkbox" id="chk-bomb-items" checked />
+              <span class="toggle-switch"></span>
+            </label>
 
             <!-- 踩雷後顯示：輸家任務抽籤 -->
             <div class="bomb-exploded-box hidden" id="bomb-exploded-box">
@@ -1633,6 +1670,191 @@
         </div>
       </section>
 
+      <!-- ================================================================
+           GAMES 12～25: v4.0 14 款全新免伺服器派對遊戲
+      ================================================================= -->
+      <section class="view" id="view-bingo" aria-label="派對賓果 Bingo">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎰 派對賓果 Bingo</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="bingo">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="bingo">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="bingo-room-bar"></div>
+        <div id="stage-bingo"></div>
+      </section>
+
+      <section class="view" id="view-price" aria-label="台灣估價王">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">💰 台灣估價王</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="price">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="price">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="price-room-bar"></div>
+        <div id="stage-price"></div>
+      </section>
+
+      <section class="view" id="view-dice" aria-label="台灣十八啦與吹牛骰">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎲 台灣十八啦＋吹牛骰</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="dice">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="dice">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="dice-room-bar"></div>
+        <div id="stage-dice"></div>
+      </section>
+
+      <section class="view" id="view-supply" aria-label="支援前線">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🏃 支援前線</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="supply">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="supply">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="supply-room-bar"></div>
+        <div id="stage-supply"></div>
+      </section>
+
+      <section class="view" id="view-taboo" aria-label="別說那個字與比手畫腳">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🙊 別說那個字＆比手畫腳</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="taboo">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="taboo">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="taboo-room-bar"></div>
+        <div id="stage-taboo"></div>
+      </section>
+
+      <section class="view" id="view-reflex" aria-label="反應三合一">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">⚡ 反應三合一</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="reflex">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="reflex">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="reflex-room-bar"></div>
+        <div id="stage-reflex"></div>
+      </section>
+
+      <section class="view" id="view-wink" aria-label="暗號對上了">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">👁️ 暗號對上了</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="wink">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="wink">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="wink-room-bar"></div>
+        <div id="stage-wink"></div>
+      </section>
+
+      <section class="view" id="view-wave" aria-label="蛔蟲大作戰">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🌈 蛔蟲大作戰</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="wave">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="wave">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="wave-room-bar"></div>
+        <div id="stage-wave"></div>
+      </section>
+
+      <section class="view" id="view-draw" aria-label="畫畫接力與你畫我猜">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎨 畫畫接力＆你畫我猜</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="draw">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="draw">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="draw-room-bar"></div>
+        <div id="stage-draw"></div>
+      </section>
+
+      <section class="view" id="view-bluff" aria-label="唬爛研究所">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🤥 唬爛研究所</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="bluff">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="bluff">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="bluff-room-bar"></div>
+        <div id="stage-bluff"></div>
+      </section>
+
+      <section class="view" id="view-quip" aria-label="幹話擂台">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎤 幹話擂台</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="quip">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="quip">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="quip-room-bar"></div>
+        <div id="stage-quip"></div>
+      </section>
+
+      <section class="view" id="view-anling" aria-label="暗令">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎭 暗令（行為版臥底）</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="anling">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="anling">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="anling-room-bar"></div>
+        <div id="stage-anling"></div>
+      </section>
+
+      <section class="view" id="view-likely" aria-label="誰最有可能與真心話大冒險">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🎯 誰最有可能＆真心話</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="likely">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="likely">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="likely-room-bar"></div>
+        <div id="stage-likely"></div>
+      </section>
+
+      <section class="view" id="view-pun" aria-label="諧音梗挑戰">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🤪 諧音梗挑戰</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="pun">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="pun">📖 規則</button>
+          </div>
+        </div>
+        <div class="game-room-bar" id="pun-room-bar"></div>
+        <div id="stage-pun"></div>
+      </section>
+
     </main>
   </div>
 
@@ -1810,6 +2032,20 @@
         <button type="button" class="modal-close" id="btn-action-close" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body" id="action-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL G: 🧰 派對萬用工具箱（幸運轉盤・隨機分隊・今晚總計分板）
+  ================================================================= -->
+  <div class="modal-backdrop hidden" id="modal-toolbox" role="dialog" aria-modal="true" aria-labelledby="toolbox-modal-title">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-header">
+        <h3 id="toolbox-modal-title">🧰 派對萬用工具箱</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-toolbox" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-tabs" id="toolbox-tabs"></div>
+      <div class="modal-body" id="toolbox-modal-body"></div>
     </div>
   </div>
 

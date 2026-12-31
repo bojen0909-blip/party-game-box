@@ -1,15 +1,22 @@
 /**
- * 派對遊戲盒 PWA Service Worker
- * 預快取所有靜態資源，支援 iPhone 加入主畫面全螢幕離線暢玩
+ * 派對遊戲盒 PWA Service Worker (v4.0.1)
+ * - HTML / JS / CSS 採 Network-First（連網必拿最新版，斷網自動無縫讀離線快取！）
+ * - 圖片／圖示採 Cache-First（秒開省流量）
+ * - 完整預快取 25 款遊戲與萬用工具箱，iPhone 加入主畫面離線照樣暢玩！
  */
 
-const CACHE_NAME = 'partybox-pwa-v3.4.0';
+const CACHE_NAME = 'partybox-pwa-v4.0.1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './games-extra.js',
+  './games-wanpai-a.js',
+  './games-wanpai-b.js',
+  './game-pun.js',
+  './toolbox.js',
+  './wanpai-data.js',
   './game-guides.js',
   './room-sync.js',
   './words.js',
@@ -64,19 +71,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
+  const isCodeOrDoc =
+    req.mode === 'navigate' ||
+    /\.(html|js|css|webmanifest)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/');
+
+  if (isCodeOrDoc) {
+    // 連網優先取得最新程式與網頁，斷網立刻回退離線快取！
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
     );
     return;
   }
 
+  // 靜態圖片與圖示採快取優先＋背景更新
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

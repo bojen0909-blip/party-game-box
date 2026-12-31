@@ -1731,3 +1731,333 @@ button {
 .emoji-reveal-answer { font-size: 1.8rem; font-weight: 900; color: var(--success); margin: 4px 0 6px; }
 .emoji-reveal-explain { margin: 0; font-size: 0.9rem; font-weight: 700; }
 
+
+
+/* ==========================================================================
+   v4.0: 25 款遊戲分類篩選條・14 款新遊戲・諧音梗挑戰・派對萬用工具箱
+   ========================================================================== */
+
+.home-category-bar {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px;
+  padding: 2px 2px 12px; margin-bottom: 4px; scrollbar-width: none;
+}
+.home-category-bar::-webkit-scrollbar { display: none; }
+.cat-filter-pill {
+  padding: 7px 13px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  background: var(--surface-elevated); border: var(--card-border-width) solid var(--border);
+  font-size: 0.82rem; font-weight: 800; color: var(--text);
+  transition: transform 0.15s, background 0.2s;
+}
+.cat-filter-pill.active {
+  background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+.cat-filter-pill:active { transform: scale(0.95); }
+
+.ge-new-pill {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+  background: linear-gradient(135deg, #ff595e, #f97316); color: #ffffff;
+  font-size: 0.66rem; font-weight: 900; letter-spacing: 0.06em;
+}
+
+/* 默契大考驗：邊緣人勳章 & 終極密碼：道具卡盒 */
+.outcast-badge-box, .bomb-items-box {
+  margin-top: 10px; padding: 12px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface-elevated));
+  border: 1.5px dashed var(--warning); font-size: 0.85rem; font-weight: 700;
+}
+
+/* 1. 🎰 派對賓果 Bingo */
+.bingo-caller-hero {
+  display: flex; align-items: center; gap: 14px; padding: 14px;
+  border-radius: var(--radius-lg); background: var(--surface-elevated); border: 1.5px solid var(--border);
+}
+.bingo-ball {
+  width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 1.85rem; font-weight: 900;
+  background: var(--surface); border: 3px solid var(--border-strong); color: var(--text-muted);
+}
+.bingo-ball.active {
+  background: radial-gradient(circle at 30% 30%, #fde047, #f97316); color: #1e1b4b;
+  border-color: #1e1b4b; box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+}
+.bingo-caller-info strong { display: block; font-size: 1rem; margin-bottom: 3px; }
+.bingo-caller-info small { color: var(--text-muted); font-size: 0.78rem; }
+.bingo-history-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; max-height: 92px; overflow-y: auto; }
+.bingo-hist-ball {
+  min-width: 30px; height: 26px; padding: 0 6px; border-radius: 999px;
+  display: inline-grid; place-items: center; font-size: 0.76rem; font-weight: 900;
+  background: var(--surface-elevated); border: 1.5px solid var(--border);
+}
+.bingo-status-bar {
+  padding: 10px 12px; border-radius: var(--radius-md); margin-bottom: 12px;
+  background: var(--surface-elevated); border: 1.5px solid var(--border);
+  font-size: 0.85rem; font-weight: 800; text-align: center;
+}
+.bingo-status-bar.bingo-ready {
+  background: color-mix(in srgb, var(--warning) 22%, var(--surface-elevated));
+  border-color: var(--warning); color: var(--text);
+}
+.bingo-status-bar.bingo-win {
+  background: color-mix(in srgb, var(--success) 22%, var(--surface-elevated));
+  border-color: var(--success);
+}
+.bingo-grid { display: grid; gap: 6px; }
+.bingo-grid.bingo-size-3 { grid-template-columns: repeat(3, 1fr); }
+.bingo-grid.bingo-size-4 { grid-template-columns: repeat(4, 1fr); }
+.bingo-grid.bingo-size-5 { grid-template-columns: repeat(5, 1fr); }
+.bingo-cell {
+  aspect-ratio: 1; border-radius: var(--radius-md); font-weight: 900;
+  background: var(--surface-elevated); border: 2px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.1; transition: transform 0.12s, background 0.15s;
+}
+.bingo-size-3 .bingo-cell { font-size: 1.65rem; }
+.bingo-size-4 .bingo-cell { font-size: 1.4rem; }
+.bingo-size-5 .bingo-cell { font-size: 1.05rem; }
+.bingo-cell.marked {
+  background: var(--primary); color: var(--primary-fg); border-color: var(--border-strong);
+  transform: scale(0.96);
+}
+.bingo-cell.win-line {
+  background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+  box-shadow: 0 0 0 2px #fde047;
+}
+.bingo-cell.recent { outline: 3px solid var(--warning); }
+
+/* 2. 💰 台灣估價王 */
+.price-item-stage {
+  text-align: center; padding: 20px 14px; border-radius: var(--radius-xl);
+  background: var(--surface-elevated); border: 2px dashed var(--border-strong); margin-bottom: 12px;
+}
+.price-item-emoji { font-size: 3.4rem; line-height: 1.1; margin-bottom: 6px; }
+.price-item-name { margin: 0 0 6px; font-size: 1.25rem; font-weight: 900; }
+.price-slider-box { padding: 12px; border-radius: var(--radius-lg); background: var(--surface-elevated); border: 1.5px solid var(--border); }
+.price-slider-readout { text-align: center; font-size: 1.15rem; margin-bottom: 8px; }
+.price-slider-readout strong { font-size: 1.65rem; color: var(--primary); }
+#pr-solo-slider { width: 100%; accent-color: var(--primary); height: 28px; }
+
+/* 3. 🎲 台灣十八啦＋吹牛骰 */
+.dice-bowl {
+  text-align: center; padding: 22px 14px; border-radius: var(--radius-xl);
+  background: radial-gradient(circle, color-mix(in srgb, var(--warning) 18%, var(--surface-elevated)) 0%, var(--surface-elevated) 100%);
+  border: 2.5px solid var(--border-strong); display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.dice-bowl.covered { background: var(--surface-elevated); border-style: dashed; }
+.dice-turn-label { font-size: 0.96rem; }
+.dice-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.die-cube {
+  display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 14px;
+  background: #ffffff; color: #1e1b4b; border: 2.5px solid #1e1b4b;
+  font-size: 2.55rem; line-height: 1; box-shadow: 0 4px 0 rgba(30, 27, 75, 0.25);
+}
+.dice-eval-pill {
+  padding: 6px 14px; border-radius: 999px; background: var(--surface);
+  border: 1.5px solid var(--border); font-weight: 900; font-size: 0.94rem;
+}
+
+/* 5. 🙊 別說那個字＆比手畫腳 */
+.taboo-card {
+  text-align: center; padding: 20px 14px; border-radius: var(--radius-xl);
+  background: var(--surface-elevated); border: 2.5px solid var(--border-strong);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.taboo-card.shielded { border-style: dashed; min-height: 190px; justify-content: center; }
+.taboo-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
+.taboo-target { font-size: 2.1rem; font-weight: 900; color: var(--primary); }
+.taboo-forbidden-title { font-size: 0.8rem; font-weight: 900; color: var(--danger); margin-top: 6px; }
+.taboo-forbidden-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.taboo-ban-pill {
+  padding: 6px 12px; border-radius: 999px; font-weight: 900; font-size: 0.92rem;
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface)); color: var(--danger);
+  border: 1.5px solid var(--danger);
+}
+.taboo-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+/* 6. ⚡ 反應三合一 */
+.reflex-arena {
+  text-align: center; padding: 22px 14px; border-radius: var(--radius-xl);
+  background: var(--surface-elevated); border: 2px solid var(--border);
+  transition: background 0.25s, color 0.25s;
+}
+.reflex-arena.blind-dark {
+  background: #020617 !important; color: #e2e8f0 !important; border-color: #334155 !important;
+}
+.reflex-big-clock { font-family: var(--font-mono); font-size: clamp(2.1rem, 9vw, 3.1rem); font-weight: 900; margin: 12px 0; }
+.react-pad {
+  width: 100%; min-height: 220px; border-radius: var(--radius-xl); padding: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  border: 3px solid var(--border-strong); color: #ffffff; text-align: center;
+  touch-action: manipulation; user-select: none;
+}
+.react-pad.phase-idle { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.react-pad.phase-wait { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+.react-pad.phase-decoy { background: linear-gradient(135deg, #eab308, #f59e0b); color: #1e1b4b; }
+.react-pad.phase-go { background: linear-gradient(135deg, #16a34a, #22c55e); }
+.react-pad.phase-done { background: linear-gradient(135deg, #0f172a, #334155); }
+.stroop-rule-pill {
+  display: inline-block; padding: 7px 14px; border-radius: 999px;
+  background: var(--primary); color: var(--primary-fg); font-weight: 900; font-size: 0.92rem;
+}
+.stroop-opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
+.stroop-opt-btn { min-height: 54px; font-size: 1.15rem; font-weight: 900; border-width: 2.5px; }
+
+/* 7. 👁️ 暗號對上了 & 8. 🌈 蛔蟲大作戰 */
+.wink-secret-card {
+  margin-top: 12px; padding: 18px 14px; border-radius: var(--radius-xl); text-align: center;
+  background: var(--surface-elevated); border: 2.5px solid var(--primary);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.wink-secret-card.is-bluffer { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface-elevated)); }
+.wink-big-emoji { font-size: 4rem; line-height: 1.1; }
+.wave-spectrum-banner {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  padding: 14px; border-radius: var(--radius-lg); background: var(--surface-elevated); border: 2px solid var(--border);
+}
+.wave-end { text-align: center; }
+.wave-end span { display: block; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); }
+.wave-end strong { font-size: 1.05rem; font-weight: 900; }
+.wave-end.low strong { color: #2563eb; }
+.wave-end.high strong { color: #ef4444; }
+.wave-arrow { font-size: 1.4rem; font-weight: 900; opacity: 0.65; }
+.wave-secret-num { font-family: var(--font-mono); font-size: 3.4rem; font-weight: 900; color: var(--primary); line-height: 1.1; }
+.wave-order-list { display: flex; flex-direction: column; gap: 8px; }
+.wave-order-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+  border-radius: var(--radius-md); background: var(--surface-elevated); border: 1.5px solid var(--border);
+}
+.wave-order-row.revealed { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--surface-elevated)); }
+.wave-order-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wave-order-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.wave-revealed-pill {
+  padding: 4px 10px; border-radius: 999px; background: var(--primary); color: var(--primary-fg); font-weight: 900;
+}
+
+/* 9. 🎨 畫畫接力＆你畫我猜 Canvas 畫板 */
+.relay-clue-banner {
+  padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 10px; text-align: center;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-elevated));
+  border: 1.5px solid var(--primary); font-size: 0.94rem; font-weight: 800;
+}
+.draw-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.draw-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.color-dot {
+  width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid rgba(15, 23, 42, 0.35);
+  transition: transform 0.12s;
+}
+.color-dot.active { transform: scale(1.22); border-color: #1e1b4b; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary); }
+.draw-tools-right { display: flex; flex-wrap: wrap; gap: 5px; }
+.draw-canvas-wrap {
+  width: 100%; border-radius: var(--radius-lg); overflow: hidden;
+  border: 2.5px solid var(--border-strong); background: #ffffff;
+}
+.draw-canvas-wrap canvas { width: 100%; display: block; touch-action: none; cursor: crosshair; }
+.relay-img-preview img, .relay-slide-img {
+  width: 100%; max-height: 280px; object-fit: contain; border-radius: var(--radius-md);
+  background: #ffffff; border: 2px solid var(--border); display: block; margin: 0 auto;
+}
+.relay-gallery { display: flex; flex-direction: column; gap: 12px; }
+.relay-slide {
+  padding: 12px; border-radius: var(--radius-lg); background: var(--surface-elevated);
+  border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+}
+.relay-slide-text { font-size: 1.25rem; font-weight: 900; color: var(--primary); }
+
+/* 10. 🤥 唬爛研究所 & 11. 🎤 幹話擂台 & 13. 🎯 誰最有可能 */
+.bluff-options-list { display: flex; flex-direction: column; gap: 8px; }
+.bluff-opt-card {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--surface-elevated); border: 2px solid var(--border); text-align: left; font-weight: 800; font-size: 0.94rem;
+}
+.bluff-opt-card:not(:disabled):hover, .bluff-opt-card.picked { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface-elevated)); }
+.bluff-opt-card:disabled { opacity: 0.55; }
+.quip-vs-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 520px) { .quip-vs-grid { grid-template-columns: 1fr 1fr; } }
+.quip-battle-card {
+  padding: 14px; border-radius: var(--radius-lg); background: var(--surface-elevated);
+  border: 2px solid var(--border-strong); display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+}
+.quip-answer-text { margin: 0; font-size: 1.15rem; font-weight: 900; line-height: 1.45; flex: 1; }
+.tod-spinner-box { text-align: center; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-elevated); border: 2px dashed var(--border-strong); }
+.tod-victim-display { font-size: 1.25rem; margin-bottom: 12px; min-height: 36px; }
+
+/* 25. 🤪 諧音梗挑戰 (xyg.lol 粉彩雙格漫畫 + Wordle 綠橘紅方格) */
+.pun-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .pun-cat-grid { grid-template-columns: repeat(3, 1fr); } }
+.pun-cat-card {
+  padding: 16px 12px; border-radius: var(--radius-lg); border: 2.5px solid #60a5fa;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px;
+  color: #1e1b4b; transition: transform 0.15s;
+}
+.pun-cat-card:active { transform: scale(0.96); }
+.pun-cat-emoji { font-size: 2.1rem; }
+.pun-cat-card strong { font-size: 1.05rem; font-weight: 900; }
+.pun-cat-card small { font-size: 0.76rem; opacity: 0.8; }
+
+.pun-level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pun-level-cell {
+  padding: 10px 4px; border-radius: var(--radius-md); border: 2px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 900; font-size: 0.76rem;
+}
+.pun-level-cell strong { font-size: 1.1rem; }
+.pun-level-cell.current { background: #fef08a; border-color: #eab308; color: #1e1b4b; }
+.pun-level-cell.solved { background: #bbf7d0; border-color: #22c55e; color: #14532d; }
+.pun-level-cell.skipped { background: #fecdd3; border-color: #f43f5e; color: #881337; }
+.pun-level-cell.locked { opacity: 0.45; background: var(--surface-elevated); }
+
+.pun-play-panel { max-width: 560px; margin: 0 auto; }
+.pun-comic-card {
+  border-radius: 22px; overflow: hidden; border: 3px solid #60a5fa;
+  background: var(--pun-bg, #e0f2fe); color: #1e1b4b; margin: 10px 0 14px;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.18);
+}
+.pun-panel { padding: 16px 14px; text-align: center; }
+.pun-speech-tag {
+  display: inline-block; padding: 5px 14px; border-radius: 999px;
+  background: #ffffff; border: 2px solid #60a5fa; font-size: 0.96rem; font-weight: 900; margin-bottom: 8px;
+}
+.pun-speech-tag.question-tag { border-color: #f97316; color: #c2410c; }
+.pun-comic-emoji { font-size: clamp(2.6rem, 11vw, 3.8rem); line-height: 1.2; letter-spacing: 0.08em; }
+.pun-custom-img { max-width: 100%; max-height: 150px; border-radius: 12px; display: block; margin: 0 auto; }
+.pun-panel-sub { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 800; opacity: 0.78; }
+.pun-divider {
+  background: #60a5fa; color: #ffffff; text-align: center; padding: 4px; font-size: 0.74rem; font-weight: 900;
+}
+
+.pun-tiles-row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+.pun-tile {
+  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+  font-size: 1.35rem; font-weight: 900; border: 2.5px solid var(--border-strong);
+}
+.pun-tiles-row.small .pun-tile { width: 40px; height: 40px; font-size: 1.1rem; }
+.pun-tile.blank { background: var(--surface-elevated); color: var(--text-muted); }
+.pun-tile.hint-tile { background: #fef08a; border-color: #eab308; color: #1e1b4b; }
+.pun-tile.correct { background: #22c55e; border-color: #15803d; color: #ffffff; }
+.pun-tile.present { background: #f97316; border-color: #c2410c; color: #ffffff; }
+.pun-tile.absent { background: #ef4444; border-color: #b91c1c; color: #ffffff; }
+.pun-guess-history { margin: 8px 0; }
+
+/* 🧰 派對萬用工具箱樣式 */
+.wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#toolbox-wheel-canvas { max-width: 100%; height: auto; display: block; }
+.wheel-result-banner {
+  width: 100%; text-align: center; padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--surface-elevated); border: 1.5px solid var(--border); font-size: 0.96rem;
+}
+.groups-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.group-result-card {
+  padding: 12px; border-radius: var(--radius-md); background: var(--surface-elevated);
+  border: 1.5px solid var(--border);
+}
+.global-score-list { display: flex; flex-direction: column; gap: 8px; }
+.global-score-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-radius: var(--radius-md); background: var(--surface-elevated); border: 1.5px solid var(--border);
+}
+.rank-medal { min-width: 28px; text-align: center; font-weight: 900; }
+.global-score-row input {
+  flex: 1; min-width: 70px; padding: 6px 8px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); font-weight: 800; font-size: 0.88rem;
+}
+.gs-val { min-width: 34px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--primary); }
+.gs-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }

@@ -20,6 +20,7 @@ import {
   SYNC_VOICE_TOPICS,
   SYNC_POSE_PROMPTS,
   BOMB_PENALTIES,
+  BOMB_ITEM_CARDS,
   TURTLE_SOUPS,
   RHYTHM_ACTIONS,
   RHYTHM_PARKS,
@@ -1281,6 +1282,8 @@ export function initExtraGames(hostApi) {
     score: 0,
     streak: 0,
     idx: 0,
+    outcastEnabled: true,
+    outcastHolder: '',
     customVoice: [],
     customPose: [],
     history: [],
@@ -1438,9 +1441,75 @@ export function initExtraGames(hostApi) {
       soundFX.click();
       syncState.score = 0;
       syncState.streak = 0;
+      syncState.outcastHolder = '';
       syncState.history = [];
       $('sync-history-list').innerHTML = '<small>已重置分數，重新開始挑戰！</small>';
+      renderSyncOutcastUI();
       renderSyncPrompt();
+    });
+
+    function renderSyncOutcastUI() {
+      const box = $('sync-outcast-box');
+      if (!box) return;
+      box.classList.toggle('hidden', !syncState.outcastEnabled);
+      const status = $('sync-outcast-status');
+      if (status) {
+        status.innerHTML = syncState.outcastHolder
+          ? `目前邊緣人勳章持有者：<strong style="color:var(--danger);">🫠 ${escapeHtml(syncState.outcastHolder)}</strong>（持有期間不能奪冠，快撞詞甩掉它！）`
+          : '目前全場都很合群，還沒有人領走 🫠 邊緣人勳章！';
+      }
+    }
+    renderSyncOutcastUI();
+
+    $('chk-sync-outcast')?.addEventListener('change', (e) => {
+      soundFX.click();
+      syncState.outcastEnabled = e.target.checked;
+      renderSyncOutcastUI();
+    });
+
+    $('btn-sync-set-outcast')?.addEventListener('click', () => {
+      soundFX.click();
+      const seatBtns = Array.from({ length: syncState.playerCount }, (_, i) => {
+        const label = `${i + 1} 號玩家`;
+        return `<button type="button" class="seat-btn" data-outcast-pick="${escapeHtml(label)}">🫠 ${label}</button>`;
+      }).join('');
+      openActionModal(
+        '🫠 頒發「邊緣人勳章」',
+        `<p class="modal-sub">這題誰講出了「全場唯一不一樣」的孤單答案？把邊緣人勳章掛到他頭上！</p>
+        <div class="seat-grid">${seatBtns}</div>
+        <form class="inline-add-form" id="form-outcast-custom" style="margin-top:10px;">
+          <input type="text" id="input-outcast-name" placeholder="或直接輸入名字（如：爸爸）" maxlength="12" />
+          <button type="submit" class="btn btn-sm btn-danger">掛上勳章</button>
+        </form>
+        ${syncState.outcastHolder ? `<button type="button" class="btn btn-outline btn-block" id="btn-outcast-clear" style="margin-top:10px;">✨ 剛撞詞成功！幫 ${escapeHtml(syncState.outcastHolder)} 甩掉勳章</button>` : ''}`
+      );
+      const body = $('action-modal-body');
+      body.querySelectorAll('[data-outcast-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          syncState.outcastHolder = b.dataset.outcastPick;
+          soundFX.no();
+          closeActionModal();
+          renderSyncOutcastUI();
+          showToast(`🫠 ${syncState.outcastHolder} 領走了「邊緣人勳章」！快靠下題撞詞甩掉！`);
+        });
+      });
+      $('form-outcast-custom')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nm = $('input-outcast-name').value.trim();
+        if (!nm) return;
+        syncState.outcastHolder = nm;
+        soundFX.no();
+        closeActionModal();
+        renderSyncOutcastUI();
+        showToast(`🫠 ${nm} 領走了「邊緣人勳章」！`);
+      });
+      $('btn-outcast-clear')?.addEventListener('click', () => {
+        syncState.outcastHolder = '';
+        soundFX.win();
+        closeActionModal();
+        renderSyncOutcastUI();
+        showToast('✨ 恭喜成功脫離邊緣人！');
+      });
     });
     $('btn-sync-p-minus').addEventListener('click', () => {
       if (syncState.playerCount <= 2) return;
@@ -1476,6 +1545,9 @@ export function initExtraGames(hostApi) {
    * ========================================================================== */
   const bombState = {
     hostMode: 'hostless', // hostless (電腦隨機抽密碼) | host (真人主持自訂密碼)
+    itemsEnabled: true, // 新增：🃏 道具卡模式（迴轉／指定／跳過／偷看）
+    direction: 1, // 1 = 順時針, -1 = 逆時針
+    playerItems: [], // 每個座號擁有的道具卡陣列
     maxNum: 100,
     low: 1,
     high: 100,
@@ -1487,12 +1559,26 @@ export function initExtraGames(hostApi) {
     logs: []
   };
 
+  function dealBombItems() {
+    bombState.playerItems = Array.from({ length: 16 }, () => {
+      const shuffled = [...BOMB_ITEM_CARDS].sort(() => Math.random() - 0.5);
+      return [shuffled[0], shuffled[1]];
+    });
+  }
+
+  function advanceBombTurn(step = 1) {
+    const n = bombState.playerCount;
+    bombState.turnIdx = ((bombState.turnIdx + bombState.direction * step) % n + n) % n;
+  }
+
   function resetBombRound(seedOverride = null, roundNum = 1) {
     bombState.low = 1;
     bombState.high = bombState.maxNum;
     bombState.turnIdx = 0;
+    bombState.direction = 1;
     bombState.exploded = false;
     bombState.logs = [];
+    dealBombItems();
     if (seedOverride !== null) {
       const nums = Array.from({ length: bombState.maxNum - 2 }, (_, i) => i + 2);
       const shuffled = seededShuffle(nums, seedOverride, roundNum * 17);
@@ -1529,8 +1615,10 @@ export function initExtraGames(hostApi) {
   }
 
   function renderBombUI() {
-    const curName = bombState.names[bombState.turnIdx % bombState.playerCount] || `${bombState.turnIdx + 1} 號`;
-    $('bomb-turn-badge').textContent = bombState.exploded ? '💥 炸彈已引爆！' : `輪到：${curName}`;
+    const curSlot = bombState.turnIdx % bombState.playerCount;
+    const curName = bombState.names[curSlot] || `${curSlot + 1} 號`;
+    const dirLabel = bombState.direction === 1 ? '↻ 順時針' : '↺ 逆時針';
+    $('bomb-turn-badge').textContent = bombState.exploded ? '💥 炸彈已引爆！' : `輪到：${curName}（${dirLabel}）`;
     $('bomb-low').textContent = String(bombState.low);
     $('bomb-high').textContent = String(bombState.high);
 
@@ -1551,6 +1639,89 @@ export function initExtraGames(hostApi) {
       inp.min = String(bombState.low + 1);
       inp.max = String(bombState.high - 1);
       inp.placeholder = `${bombState.low + 1} ~ ${bombState.high - 1}`;
+    }
+
+    // 渲染目前輪到玩家的「🃏 終極密碼道具卡」
+    const itemBox = $('bomb-items-box');
+    const itemList = $('bomb-items-list');
+    if (itemBox && itemList) {
+      const showItems = bombState.itemsEnabled && !bombState.exploded;
+      itemBox.classList.toggle('hidden', !showItems);
+      if (showItems) {
+        const cards = bombState.playerItems[curSlot] || [];
+        const labelEl = $('bomb-items-owner');
+        if (labelEl) labelEl.textContent = `🃏 ${curName} 的秘密道具卡（剩 ${cards.length} 張）`;
+        itemList.innerHTML = cards.length
+          ? cards
+              .map(
+                (c, idx) => `
+              <button type="button" class="chip-btn accent-chip" data-use-bitem="${idx}" title="${escapeHtml(c.desc)}">
+                ${c.emoji} ${c.name}
+              </button>`
+              )
+              .join('')
+          : '<small style="color:var(--text-muted)">本局道具卡已全部用光，靠實力閃炸彈啦！</small>';
+
+        itemList.querySelectorAll('[data-use-bitem]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cIdx = Number(btn.dataset.useBitem);
+            const card = bombState.playerItems[curSlot]?.[cIdx];
+            if (!card) return;
+            bombState.playerItems[curSlot].splice(cIdx, 1);
+
+            if (card.id === 'reverse') {
+              bombState.direction *= -1;
+              advanceBombTurn(1);
+              soundFX.flip();
+              bombState.logs.unshift({ who: curName, num: '🔁', res: `發動【迴轉卡】反轉順序！` });
+              showToast(`🔁 ${curName} 發動迴轉卡！方向反轉！`);
+              renderBombUI();
+            } else if (card.id === 'skip') {
+              advanceBombTurn(1);
+              soundFX.hint();
+              bombState.logs.unshift({ who: curName, num: '⏭️', res: `發動【跳過卡】閃過這輪！` });
+              showToast(`⏭️ ${curName} 安全跳過這回合！`);
+              renderBombUI();
+            } else if (card.id === 'target') {
+              soundFX.hint();
+              const picks = Array.from({ length: bombState.playerCount }, (_, i) => {
+                if (i === curSlot) return '';
+                return `<button type="button" class="seat-btn" data-btarget="${i}">👉 ${escapeHtml(bombState.names[i] || `${i + 1} 號`)}</button>`;
+              }).join('');
+              openActionModal(
+                `👉 ${curName} 發動指定卡！`,
+                `<p class="modal-sub">這回合你不用猜！選一位幸運兒立刻接棒猜數字：</p><div class="seat-grid">${picks}</div>`
+              );
+              $('action-modal-body').querySelectorAll('[data-btarget]').forEach((tb) => {
+                tb.addEventListener('click', () => {
+                  const ti = Number(tb.dataset.btarget);
+                  bombState.turnIdx = ti;
+                  const tName = bombState.names[ti] || `${ti + 1} 號`;
+                  bombState.logs.unshift({ who: curName, num: '👉', res: `發動【指定卡】點名 ${tName} 代猜！` });
+                  closeActionModal();
+                  soundFX.win();
+                  showToast(`👉 換 ${tName} 接棒猜數字啦！`);
+                  renderBombUI();
+                });
+              });
+            } else if (card.id === 'peek') {
+              soundFX.hint();
+              const mid = Math.floor((bombState.low + bombState.high) / 2);
+              const isUpper = bombState.secret > mid;
+              const clue = isUpper
+                ? `終極密碼藏在【下半大數字區：${mid + 1} ～ ${bombState.high - 1}】！`
+                : `終極密碼藏在【上半小數字區：${bombState.low + 1} ～ ${mid}】！`;
+              bombState.logs.unshift({ who: curName, num: '👁️', res: `偷偷使用【偷看卡】取得區間線索` });
+              openActionModal(
+                `👁️ ${curName} 專屬偷看線索`,
+                `<div class="action-center"><div class="action-big-emoji">🔍</div><p style="font-weight:900;font-size:1.1rem;color:var(--primary);">${clue}</p><small>看完馬上按關閉，別被旁邊看到啦！</small><button type="button" class="btn btn-primary btn-block" id="btn-bpeek-ok" style="margin-top:12px;">我知道了（馬上藏起來）</button></div>`
+              );
+              $('btn-bpeek-ok')?.addEventListener('click', closeActionModal);
+              renderBombUI();
+            }
+          });
+        });
+      }
     }
 
     $('bomb-log-list').innerHTML = bombState.logs.length
@@ -1612,6 +1783,13 @@ export function initExtraGames(hostApi) {
       });
     });
 
+    $('chk-bomb-items')?.addEventListener('change', (e) => {
+      soundFX.click();
+      bombState.itemsEnabled = e.target.checked;
+      renderBombUI();
+      showToast(bombState.itemsEnabled ? '🃏 已開啟道具卡模式（迴轉／指定／跳過／偷看）！' : '已切回純數字經典模式');
+    });
+
     $('btn-bomb-p-minus').addEventListener('click', () => {
       if (bombState.playerCount <= 2) return;
       soundFX.click();
@@ -1654,7 +1832,7 @@ export function initExtraGames(hostApi) {
         else bombState.high = num;
         soundFX.click();
         bombState.logs.unshift({ who, num, res: `✅ 過關 (${bombState.low}～${bombState.high})` });
-        bombState.turnIdx = (bombState.turnIdx + 1) % bombState.playerCount;
+        advanceBombTurn(1);
 
         // 若區間已經夾死只剩終極密碼唯一一格，直接宣判下一位中雷！
         if (bombState.high - bombState.low === 2) {
@@ -3256,15 +3434,25 @@ export function initExtraGames(hostApi) {
       } else if (emojiState.secondsLeft === 0) {
         stopEmojiTimer();
         soundFX.timeUp();
-        showToast('⏱️ 45 秒到！快按「😂 先公布錯答 Top 3」笑完再翻正解！');
+        updateEmojiSpeedBar();
+        showToast('⏱️ 進入 1 分區！💡 線索提示已解鎖！也可先按「😂 公布錯答 Top 3」！');
       }
     }, 1000);
   }
 
   function updateEmojiSpeedBar() {
     const pts = getEmojiSpeedPoints();
-    $('emoji-timer-text').textContent = emojiState.secondsLeft > 0 ? `⏱️ 剩餘 ${emojiState.secondsLeft} 秒` : '⏱️ 時間到（仍可繼續猜！）';
+    $('emoji-timer-text').textContent = emojiState.secondsLeft > 0 ? `⏱️ 剩餘 ${emojiState.secondsLeft} 秒` : '⏱️ 進入 1 分區（提示已解鎖！）';
     $('emoji-points-badge').textContent = `⚡ 現在猜對可得 ＋${pts} 分！`;
+    const hintBtn = $('btn-emoji-hint');
+    if (hintBtn) {
+      const locked = pts > 1 && !emojiState.answerRevealed;
+      hintBtn.disabled = locked;
+      hintBtn.classList.toggle('accent-chip', !locked);
+      hintBtn.textContent = locked
+        ? `🔒 1分時解鎖提示（剩 ${emojiState.secondsLeft}s）`
+        : '💡 看線索提示（已解鎖）';
+    }
   }
 
   function renderEmojiScoreboard() {
@@ -3425,6 +3613,11 @@ export function initExtraGames(hostApi) {
     });
 
     $('btn-emoji-hint').addEventListener('click', () => {
+      if (getEmojiSpeedPoints() > 1 && !emojiState.answerRevealed) {
+        soundFX.no();
+        showToast(`🔒 線索提示已上鎖！需等到剩 1 分得分時（剩 ${emojiState.secondsLeft} 秒）才能查看喔！`);
+        return;
+      }
       soundFX.hint();
       const r = currentEmojiRiddle();
       const box = $('emoji-hint-box');

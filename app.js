@@ -30,6 +30,7 @@ import {
   computeSyncedRound
 } from './game-engine.js';
 import {
+  PARTY_CATEGORIES,
   PARTY_GAMES,
   ALL_GAME_RULES,
   decodePartyRoom,
@@ -39,6 +40,10 @@ import { GAME_GUIDES } from './game-guides.js';
 import { soundFX, voiceNarrator } from './sound.js';
 import { renderQRSvg } from './qr.js';
 import { initExtraGames } from './games-extra.js';
+import { initWanpaiGamesA } from './games-wanpai-a.js';
+import { initWanpaiGamesB } from './games-wanpai-b.js';
+import { initPunGame } from './game-pun.js';
+import { initPartyToolbox } from './toolbox.js';
 
 const THEME_KEY = 'partybox_theme_v2';
 const ART_STYLE_KEY = 'partybox_art_v2';
@@ -316,7 +321,7 @@ function renderIosGuideHtml() {
       <img src="./icons/apple-touch-icon.png" alt="派對遊戲盒 App 圖示" />
       <div>
         <h4>把連結變成 iPhone 桌面專屬 App！</h4>
-        <p>免下載 App Store，加入主畫面後全螢幕運行、圖示超帥，而且開過一次斷網照樣玩 10 款遊戲！</p>
+        <p>免下載 App Store，加入主畫面後全螢幕運行、圖示超帥，而且開過一次斷網照樣玩 25 款遊戲！</p>
       </div>
     </div>
     <ol class="ios-steps">
@@ -1104,13 +1109,20 @@ function renderCustomWordsModal() {
 }
 
 /* ============================================================================
- * 視圖導覽 & 10 款遊戲總入口初始化
+ * 視圖導覽 & 25 款遊戲總入口初始化
  * ============================================================================ */
 let extraGamesController = null;
+let wanpaiAController = null;
+let wanpaiBController = null;
+let punGameController = null;
+let partyToolbox = null;
+let activeHomeCategory = 'all';
 
 function switchView(viewId) {
   stopUcTimers();
   extraGamesController?.stopAllActivities();
+  wanpaiAController?.stopAllActivities();
+  wanpaiBController?.stopAllActivities();
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === viewId));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1138,7 +1150,15 @@ function handleUniversalRoomJoin(rawCode, roundParam = 1) {
     showToast(`已進入誰是臥底房間 ${decoded.code}！請選你的座號`);
   } else {
     enterGameById(decoded.gameId, { skipGuide: true });
-    extraGamesController.joinPartyRoom(decoded, roundParam);
+    if (decoded.gameId === 'pun') {
+      punGameController?.joinPartyRoom(decoded, roundParam);
+    } else if (wanpaiAController?.handlesGame(decoded.gameId)) {
+      wanpaiAController.joinPartyRoom(decoded, roundParam);
+    } else if (wanpaiBController?.handlesGame(decoded.gameId)) {
+      wanpaiBController.joinPartyRoom(decoded, roundParam);
+    } else {
+      extraGamesController?.joinPartyRoom(decoded, roundParam);
+    }
     const meta = PARTY_GAMES.find((g) => g.id === decoded.gameId);
     showToast(`已加入 ${meta.emoji} ${meta.title} 房間 ${decoded.code}！`);
   }
@@ -1146,20 +1166,44 @@ function handleUniversalRoomJoin(rawCode, roundParam = 1) {
 }
 
 function renderHomeLauncher() {
+  const catBar = $('home-category-bar');
+  if (catBar) {
+    catBar.innerHTML = PARTY_CATEGORIES.map(
+      (c) => `<button type="button" class="cat-filter-pill ${c.id === activeHomeCategory ? 'active' : ''}" data-hcat="${c.id}">${c.label}</button>`
+    ).join('');
+    catBar.querySelectorAll('[data-hcat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        soundFX.click();
+        activeHomeCategory = b.dataset.hcat;
+        renderHomeLauncher();
+      });
+    });
+  }
+
+  const list =
+    activeHomeCategory === 'all'
+      ? PARTY_GAMES
+      : PARTY_GAMES.filter((g) => g.category === activeHomeCategory);
+
   const grid = $('games-launcher-grid');
-  grid.innerHTML = PARTY_GAMES.map(
-    (g) => `
+  grid.innerHTML = list
+    .map(
+      (g) => `
     <button type="button" class="game-entry-card" data-enter-game="${g.id}">
       <div class="ge-top">
         <div class="ge-emoji">${g.emoji}</div>
-        <span class="ge-players">👥 ${g.playersHint}</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          ${g.isNew ? '<span class="ge-new-pill">NEW</span>' : ''}
+          <span class="ge-players">👥 ${g.playersHint}</span>
+        </div>
       </div>
       <h3 class="ge-title">${g.title}</h3>
       <div class="ge-badge">${g.badge}</div>
       <p class="ge-desc">${g.summary}</p>
       <span class="ge-cta"><span>進入遊戲（含圖卡解說）</span><span>→</span></span>
     </button>`
-  ).join('');
+    )
+    .join('');
 
   grid.querySelectorAll('[data-enter-game]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1197,7 +1241,17 @@ function setupIosInstallBanner() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded) {
+        reloaded = true;
+        window.location.reload();
+      }
+    });
   }
 }
 
@@ -1223,17 +1277,24 @@ function initApp() {
   };
   window.addEventListener('pointerdown', unlockOnce, { passive: true });
 
-  // 啟動其餘 9 款遊戲控制器
-  extraGamesController = initExtraGames({
+  // 啟動全部遊戲控制器與派對萬用工具箱（共 25 款遊戲！）
+  const sharedHostApi = {
     showToast,
     openQrModal,
     openActionModal,
     closeActionModal,
     triggerConfetti
-  });
+  };
+  extraGamesController = initExtraGames(sharedHostApi);
+  wanpaiAController = initWanpaiGamesA(sharedHostApi);
+  wanpaiBController = initWanpaiGamesB(sharedHostApi);
+  punGameController = initPunGame(sharedHostApi);
+  partyToolbox = initPartyToolbox({ showToast, triggerConfetti });
 
   // 頂部導覽與快捷按鈕
   $('btn-go-home').addEventListener('click', () => { soundFX.click(); switchView('view-home'); });
+  $('btn-open-toolbox')?.addEventListener('click', () => { soundFX.click(); partyToolbox.open('wheel'); });
+  $('btn-home-toolbox')?.addEventListener('click', () => { soundFX.click(); partyToolbox.open('wheel'); });
   $('btn-toggle-bgm').addEventListener('click', () => {
     const on = soundFX.toggleBgm();
     updateAudioButtonsUI();

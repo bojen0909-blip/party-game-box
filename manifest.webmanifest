@@ -1,14 +1,14 @@
 {
-  "name": "派對遊戲盒｜誰是臥底＆8款聚會遊戲",
+  "name": "派對遊戲盒｜25款全家聚會遊戲 App",
   "short_name": "派對遊戲盒",
-  "description": "收錄誰是臥底、前奏猜歌、30秒默契大考驗、終極密碼、海龜湯、節奏拍手接龍、我從來沒有、表情包模仿大賽！支援單機與開房多人玩，可加到 iPhone 主畫面當作 App 使用。",
+  "description": "100% 免費離線 25 合 1 全家派對遊戲盒！內含誰是臥底、諧音梗挑戰、Emoji猜謎、派對賓果、台灣估價王、十八啦、吹牛骰、畫畫接力、唬爛研究所、幹話擂台、暗令、反應三合一、狼人殺、阿瓦隆、前奏猜歌與萬用工具箱！",
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "orientation": "any",
+  "background_color": "#fff8ee",
+  "theme_color": "#fff8ee",
   "categories": ["games", "entertainment", "social"],
   "icons": [
     {

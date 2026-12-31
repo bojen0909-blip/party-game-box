@@ -1496,9 +1496,12 @@ export function buildAvalonDeck(playerCount, { usePercivalMorgana = true, useMor
  * 10. 🧩 Emoji 猜謎（48 題：諧音梗含🍬🐺螳螂 / 台灣美食 / 經典電影 / 成語動腦）
  * ============================================================================ */
 export const EMOJI_RIDDLE_CATS = [
-  { id: 'all', label: '🎲 綜合全開' },
+  { id: 'all', label: '🎲 綜合全開 (84)' },
   { id: 'pun', label: '😂 爆笑諧音' },
   { id: 'food', label: '🧋 台灣美食' },
+  { id: 'landmark', label: '🏞️ 台灣景點' },
+  { id: 'cny', label: '🧧 過年習俗' },
+  { id: 'animal_pun', label: '🐾 動物諧音' },
   { id: 'movie', label: '🎬 電影動畫' },
   { id: 'idiom', label: '📚 成語動腦' }
 ];
@@ -1942,6 +1945,346 @@ export const EMOJI_RIDDLES = [
     hint: '只要持之以恆就能辦成的 4 字成語！',
     explain: '水滴不斷落下把堅硬石頭滴穿一個洞＝「水滴石穿」！',
     funnyWrongs: ['石頭流汗', '水落石出', '山洞積水']
+  },
+
+  // --- 🏞️ 台灣景點（12 題） ---
+  {
+    id: 'e_l1', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🌞🌙🏞️',
+    answer: '日月潭',
+    aliases: ['日月潭'],
+    hint: '南投最知名的高山湖泊景點（3 字）！',
+    explain: '太陽（日）＋月亮（月）＋湖泊（潭）＝「日月潭」！',
+    funnyWrongs: ['太陽月亮湖', '日出月落', '朝夕海灣']
+  },
+  {
+    id: 'e_l2', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🗼💯➕1️⃣',
+    answer: '台北101',
+    aliases: ['台北101', '101', '台北一零一', '一零一'],
+    hint: '跨年放煙火的台灣最高地標（5 字）！',
+    explain: '摩天高塔＋100＋1＝「台北101」！',
+    funnyWrongs: ['一百分高塔', '東京鐵塔', '高雄85大樓']
+  },
+  {
+    id: 'e_l3', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '9️⃣🍰🏮',
+    answer: '九份老街',
+    aliases: ['九份', '九份老街'],
+    hint: '掛滿紅燈籠、吃芋圓看山城海景的地方（2～4 字）！',
+    explain: '數字 9 ＋ 一份（份）＋ 紅燈籠老街＝「九份老街」！',
+    funnyWrongs: ['九個蛋糕', '九點吃夜市', '燈籠街']
+  },
+  {
+    id: 'e_l4', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🚂🌅🌲⛰️',
+    answer: '阿里山',
+    aliases: ['阿里山'],
+    hint: '嘉義看日出、雲海、神木與森林小火車（3 字）！',
+    explain: '小火車＋日出＋神木森林＋高山＝「阿里山」！',
+    funnyWrongs: ['合歡山', '太平山', '玉山']
+  },
+  {
+    id: 'e_l5', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '👸🪨🌊',
+    answer: '野柳女王頭',
+    aliases: ['野柳女王頭', '女王頭', '野柳'],
+    hint: '北海岸脖子越來越細的知名奇岩（3～5 字）！',
+    explain: '女王＋岩石＋海浪＝「野柳女王頭」！',
+    funnyWrongs: ['美人魚岩', '皇后島', '石門洞']
+  },
+  {
+    id: 'e_l6', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🟢🏝️🌋',
+    answer: '綠島',
+    aliases: ['綠島'],
+    hint: '台東外海有朝日溫泉與梅花鹿的小島（2 字）！',
+    explain: '綠色＋海島＝「綠島」！',
+    funnyWrongs: ['蘭嶼', '龜山島', '小琉球']
+  },
+  {
+    id: 'e_l7', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🐢⛰️🏝️',
+    answer: '龜山島',
+    aliases: ['龜山島'],
+    hint: '宜蘭外海形狀像一隻大海龜的島嶼（3 字）！',
+    explain: '烏龜＋山＋島＝宜蘭地標「龜山島」！',
+    funnyWrongs: ['烏龜海岸', '小琉球', '海龜島']
+  },
+  {
+    id: 'e_l8', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '❤️🌊🏙️',
+    answer: '愛河',
+    aliases: ['愛河', '高雄愛河'],
+    hint: '高雄最有名的浪漫水岸景點（2 字）！',
+    explain: '愛心＋河流＝高雄「愛河」！',
+    funnyWrongs: ['情人灣', '淡水河', '戀愛海']
+  },
+  {
+    id: 'e_l9', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🐑🌿⛰️',
+    answer: '清境農場',
+    aliases: ['清境農場', '清境'],
+    hint: '南投看綿羊秀與青青草原的度假勝地（4 字）！',
+    explain: '綿羊＋大草原＋高山＝「清境農場」！',
+    funnyWrongs: ['飛牛牧場', '初鹿牧場', '陽明山']
+  },
+  {
+    id: 'e_l10', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🎈⛰️🌄',
+    answer: '鹿野高台',
+    aliases: ['鹿野高台', '台東熱氣球'],
+    hint: '台東夏天滿天熱氣球的超大草坡（4 字）！',
+    explain: '熱氣球＋高山草原日出＝「鹿野高台」！',
+    funnyWrongs: ['伯朗大道', '墾丁大街', '太魯閣']
+  },
+  {
+    id: 'e_l11', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🏮🙏✈️',
+    answer: '平溪放天燈',
+    aliases: ['平溪', '平溪天燈', '平溪放天燈', '十分天燈', '十分'],
+    hint: '新北鐵道旁寫滿願望升上夜空的體驗（2～5 字）！',
+    explain: '燈籠＋許願祈福＋飛上天＝「平溪放天燈」！',
+    funnyWrongs: ['廟會拜拜', '元宵燈會', '機場祈福']
+  },
+  {
+    id: 'e_l12', cat: 'landmark', catLabel: '🏞️ 台灣景點',
+    emojis: '🌊🏄‍♂️☀️🌴',
+    answer: '墾丁',
+    aliases: ['墾丁', '墾丁大街', '墾丁南灣'],
+    hint: '國境之南玩水衝浪逛大街的度假聖地（2 字）！',
+    explain: '海浪＋衝浪＋烈日＋椰子樹＝「墾丁」！',
+    funnyWrongs: ['澎湖', '夏威夷', '白沙灣']
+  },
+
+  // --- 🧧 過年習俗（12 題） ---
+  {
+    id: 'e_c1', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🧧💰👶',
+    answer: '壓歲錢',
+    aliases: ['壓歲錢', '紅包', '領紅包'],
+    hint: '小朋友過年最期待長輩塞進口袋的東西（2～3 字）！',
+    explain: '紅包袋＋滿滿錢幣＋小孩＝「壓歲錢（紅包）」！',
+    funnyWrongs: ['發財寶寶', '買玩具', '零用錢']
+  },
+  {
+    id: 'e_c2', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🍲👨‍👩‍👧‍👦🌙',
+    answer: '圍爐吃年夜飯',
+    aliases: ['圍爐', '年夜飯', '圍爐吃年夜飯', '團圓飯'],
+    hint: '除夕夜全家人圍坐一桌共享大餐（2～6 字）！',
+    explain: '熱騰騰火鍋＋全家人＋除夕夜＝「圍爐吃年夜飯」！',
+    funnyWrongs: ['宵夜吃火鍋', '家庭聚餐', '中秋烤肉']
+  },
+  {
+    id: 'e_c3', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🧨🔊👹',
+    answer: '放鞭炮趕年獸',
+    aliases: ['放鞭炮', '鞭炮', '趕年獸', '放鞭炮趕年獸'],
+    hint: '過年劈哩啪啦響亮又熱鬧的傳統習俗（3～6 字）！',
+    explain: '鞭炮＋超大聲響＋嚇跑怪獸＝「放鞭炮趕年獸」！',
+    funnyWrongs: ['炸妖怪', '吵死鬼', '過年爆竹']
+  },
+  {
+    id: 'e_c4', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🏮🖌️🚪',
+    answer: '貼春聯',
+    aliases: ['貼春聯', '春聯', '寫春聯'],
+    hint: '過年前家家戶戶貼在大門兩旁的紅紙吉祥話（3 字）！',
+    explain: '喜氣紅燈＋毛筆字＋家門＝「貼春聯」！',
+    funnyWrongs: ['畫門神', '掛燈籠', '大門彩繪']
+  },
+  {
+    id: 'e_c5', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🦁🥁💃',
+    answer: '舞龍舞獅',
+    aliases: ['舞龍舞獅', '舞獅', '醒獅'],
+    hint: '廟口跟百貨公司開工最愛請來咬青菜的表演（2～4 字）！',
+    explain: '獅子＋大鼓＋熱鬧舞動＝「舞龍舞獅」！',
+    funnyWrongs: ['獅子打鼓', '馬戲團', '廟會跳舞']
+  },
+  {
+    id: 'e_c6', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '⏰🦉🚫💤',
+    answer: '守歲',
+    aliases: ['守歲', '熬夜守歲'],
+    hint: '除夕夜通宵不睡幫長輩添福壽的習俗（2 字）！',
+    explain: '時鐘走過半夜＋貓頭鷹精神＋禁止睡覺＝「守歲」！',
+    funnyWrongs: ['熬夜追劇', '失眠', '跨年倒數']
+  },
+  {
+    id: 'e_c7', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🧹🧽🏠✨',
+    answer: '大掃除',
+    aliases: ['大掃除', '過年大掃除'],
+    hint: '過年前全家總動員把灰塵通通清乾淨（3 字）！',
+    explain: '掃把＋海綿＋閃亮亮的家＝「大掃除」！',
+    funnyWrongs: ['做家事', '搬新家', '整理房間']
+  },
+  {
+    id: 'e_c8', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🍊🍎🙏',
+    answer: '大吉大利',
+    aliases: ['大吉大利', '拜年', '平安吉祥'],
+    hint: '過年送橘子蘋果常說的四字吉祥話！',
+    explain: '橘子（吉）＋蘋果（平平安安）＋雙手拜年＝「大吉大利」！',
+    funnyWrongs: ['水果拜拜', '橘子蘋果', '初一拜廟']
+  },
+  {
+    id: 'e_c9', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🐟➕💰',
+    answer: '年年有餘',
+    aliases: ['年年有餘', '年年有魚'],
+    hint: '年夜飯的魚故意不吃完留一點的 4 字吉祥話！',
+    explain: '魚（餘）＋滿滿財富＝「年年有餘」！',
+    funnyWrongs: ['買魚花錢', '招財魚', '海產店發財']
+  },
+  {
+    id: 'e_c10', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🀄🎲💰',
+    answer: '打麻將',
+    aliases: ['打麻將', '摸兩圈', '麻將'],
+    hint: '過年親友聚在一起「碰！胡了！」的國粹娛樂（3 字）！',
+    explain: '紅中麻將牌＋骰子＋籌碼＝過年必備「打麻將」！',
+    funnyWrongs: ['賭博', '擲骰子', '十八啦']
+  },
+  {
+    id: 'e_c11', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🚗👩🏠2️⃣',
+    answer: '初二回娘家',
+    aliases: ['回娘家', '初二回娘家'],
+    hint: '大年初二國道一定大塞車的重要日子（3～5 字）！',
+    explain: '開車＋媽媽老婆＋回到娘家＋大年初二＝「初二回娘家」！',
+    funnyWrongs: ['塞車出遊', '二號公路', '回家過年']
+  },
+  {
+    id: 'e_c12', cat: 'cny', catLabel: '🧧 過年習俗',
+    emojis: '🪙🎫🤞',
+    answer: '刮刮樂',
+    aliases: ['刮刮樂', '買刮刮樂', '彩券'],
+    hint: '過年走進彩券行拿十元硬幣拚頭獎的遊戲（3 字）！',
+    explain: '硬幣＋彩券＋手指交叉祈禱中獎＝「刮刮樂」！',
+    funnyWrongs: ['發票中獎', '買門票', '投幣抽獎']
+  },
+
+  // --- 🐾 動物諧音（12 題，超鬧超好笑！） ---
+  {
+    id: 'e_a1', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐴🪣',
+    answer: '馬桶',
+    aliases: ['馬桶'],
+    hint: '每間廁所一定都有的衛浴設備（2 字）！',
+    explain: '「馬＋水桶」＝直球對決「馬桶」啦！',
+    funnyWrongs: ['餵馬喝水', '水桶馬', '洗澡馬']
+  },
+  {
+    id: 'e_a2', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🦁🕰️',
+    answer: '失蹤',
+    aliases: ['失蹤', '失聯'],
+    hint: '找不到人、人間蒸發的 2 字詞！',
+    explain: '「獅＋時鐘」＝獅鐘 → 諧音「失蹤」！',
+    funnyWrongs: ['獅子看時間', '準時獅子', '午夜獅吼']
+  },
+  {
+    id: 'e_a3', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐳📖',
+    answer: '經典',
+    aliases: ['經典', '金典'],
+    hint: '形容流傳久遠、百看不厭的神作（2 字）！',
+    explain: '「鯨＋典籍書本」＝鯨典 → 諧音「經典」！',
+    funnyWrongs: ['鯨魚看書', '海底故事', '白鯨記']
+  },
+  {
+    id: 'e_a4', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐘📱',
+    answer: '相機',
+    aliases: ['相機', '照相機'],
+    hint: '出遊拍照必帶的 2 字機器！',
+    explain: '「象＋手機」＝象機 → 諧音「相機」！',
+    funnyWrongs: ['大象滑手機', '象手機', '拍照大象']
+  },
+  {
+    id: 'e_a5', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🦌💡',
+    answer: '路燈',
+    aliases: ['路燈'],
+    hint: '晚上走在馬路旁照亮街道的 2 字設施！',
+    explain: '「鹿＋電燈泡」＝鹿燈 → 諧音「路燈」！',
+    funnyWrongs: ['小鹿發光', '動物燈泡', '聰明鹿']
+  },
+  {
+    id: 'e_a6', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐍💎',
+    answer: '捨得',
+    aliases: ['捨得', '奢華'],
+    hint: '放得下、願意付出的 2 字詞（跟 🐍 諧音）！',
+    explain: '「蛇＋鑽石獲得」＝蛇得 → 諧音「捨得」！',
+    funnyWrongs: ['蛇精寶石', '毒蛇鑽石', '珠寶蛇']
+  },
+  {
+    id: 'e_a7', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐑🏢',
+    answer: '陽台',
+    aliases: ['陽台'],
+    hint: '家裡曬衣服、種盆栽看風景的地方（2 字）！',
+    explain: '「羊＋大樓露台」＝羊台 → 諧音「陽台」！',
+    funnyWrongs: ['羊住大樓', '牧場豪宅', '羊爬樓梯']
+  },
+  {
+    id: 'e_a8', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐼📦',
+    answer: '熊貓外送',
+    aliases: ['熊貓外送', '熊貓', 'foodpanda'],
+    hint: '肚子餓打開手機點餐會騎車送來的粉紅外送員（4 字）！',
+    explain: '「熊貓＋外送箱」＝台灣人每天都叫的「熊貓外送」！',
+    funnyWrongs: ['宅配熊貓', '熊貓搬家', '包裹熊貓']
+  },
+  {
+    id: 'e_a9', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐶🥚',
+    answer: '搗蛋',
+    aliases: ['搗蛋', '狗蛋'],
+    hint: '形容小朋友調皮愛惡作劇的 2 字詞！',
+    explain: '「狗（諧音搗）＋蛋」＝「搗蛋」（也是古早超可愛乳名狗蛋）！',
+    funnyWrongs: ['狗狗生蛋', '茶葉蛋狗', '皮蛋瘦肉']
+  },
+  {
+    id: 'e_a10', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐔⚙️',
+    answer: '機械',
+    aliases: ['機械', '機器'],
+    hint: '工廠裡滿滿齒輪運作的 2 字名詞！',
+    explain: '「雞＋齒輪機械」＝雞械 → 諧音「機械／機器」！',
+    funnyWrongs: ['機器雞', '電子雞', '鐵公雞']
+  },
+  {
+    id: 'e_a11', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐷🚪',
+    answer: '朱門',
+    aliases: ['朱門', '出門'],
+    hint: '「朱門酒肉臭」或準備踏出家門的 2 字詞！',
+    explain: '「豬＋門」＝豬門 → 諧音「朱門」或快唸「出門」！',
+    funnyWrongs: ['豬進門', '豬圈大門', '三隻小豬']
+  },
+  {
+    id: 'e_a12', cat: 'animal_pun', catLabel: '🐾 動物諧音',
+    emojis: '🐯🗺️',
+    answer: '糊塗',
+    aliases: ['糊塗'],
+    hint: '形容迷迷糊糊搞不清楚狀況的 2 字詞！',
+    explain: '「虎＋地圖」＝虎圖 → 唸快一點就是「糊塗」啦！',
+    funnyWrongs: ['老虎看地圖', '森林地圖', '藏寶圖']
   }
+];
+
+/* ============================================================================
+ * 11. 💣 終極密碼道具卡（迴轉／指定／跳過／偷看）
+ * ============================================================================ */
+export const BOMB_ITEM_CARDS = [
+  { id: 'reverse', emoji: '🔁', name: '迴轉卡', desc: '立刻反轉輪流報數方向（順時針 ↔ 逆時針）！' },
+  { id: 'target', emoji: '👉', name: '指定卡', desc: '這輪你不用猜！直接指定任意一位玩家代替你猜！' },
+  { id: 'skip', emoji: '⏭️', name: '跳過卡', desc: '安全閃過這回合，直接交給下一位玩家！' },
+  { id: 'peek', emoji: '👁️', name: '偷看卡', desc: '系統偷偷只告訴你：終極密碼在目前範圍的上半段還是下半段！' }
 ];
 
