@@ -1,10 +1,10 @@
 /**
- * 派對遊戲盒 PWA Service Worker (v4.1.1)
+ * 派對遊戲盒 PWA Service Worker (v4.2.0)
  * - HTML / JS / CSS 採 Network-First（連網必拿最新版，斷網自動無縫讀離線快取！）
- * - 圖片／圖示（含全部 50 張諧音梗插畫）全部預快取，iPhone 離線照樣 100% 顯示！
+ * - 圖片／圖示（含全部 68 張諧音梗插畫）全部預快取，iPhone 離線照樣 100% 顯示！
  */
 
-const CACHE_NAME = 'partybox-pwa-v4.1.2';
+const CACHE_NAME = 'partybox-pwa-v4.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -51,22 +51,32 @@ const CORE_ASSETS = [
   './assets/pun/w8_top.jpg', './assets/pun/w8_bot.jpg',
   './assets/pun/w9_top.jpg', './assets/pun/w9_bot.jpg',
   './assets/pun/w10_top.jpg', './assets/pun/w10_bot.jpg',
+  './assets/pun/w11_bot.jpg', './assets/pun/w12_bot.jpg',
+  './assets/pun/w13_bot.jpg', './assets/pun/w14_bot.jpg',
+  './assets/pun/w15_bot.jpg',
   './assets/pun/i1_top.jpg', './assets/pun/i1_bot.jpg',
   './assets/pun/i2_top.jpg', './assets/pun/i2_bot.jpg',
   './assets/pun/i3_top.jpg', './assets/pun/i3_bot.jpg',
   './assets/pun/i4_top.jpg', './assets/pun/i4_bot.jpg',
   './assets/pun/i5_bot.jpg', './assets/pun/i6_bot.jpg',
   './assets/pun/i7_bot.jpg', './assets/pun/i8_bot.jpg',
+  './assets/pun/i9_bot.jpg', './assets/pun/i10_bot.jpg',
+  './assets/pun/i11_top.jpg', './assets/pun/i11_bot.jpg',
   './assets/pun/o1_bot.jpg', './assets/pun/o2_bot.jpg',
   './assets/pun/o3_bot.jpg', './assets/pun/o4_bot.jpg',
-  './assets/pun/o5_bot.jpg', './assets/pun/o6_bot.jpg',
+  './assets/pun/o6_bot.jpg',
+  './assets/pun/o7_bot.jpg', './assets/pun/o8_bot.jpg',
+  './assets/pun/o9_bot.jpg', './assets/pun/o10_bot.jpg',
   './assets/pun/h1_bot.jpg', './assets/pun/h2_bot.jpg',
-  './assets/pun/h3_bot.jpg', './assets/pun/h4_bot.jpg',
-  './assets/pun/h5_bot.jpg',
+  './assets/pun/h3_top.jpg', './assets/pun/h3_bot.jpg',
+  './assets/pun/h4_bot.jpg', './assets/pun/h5_bot.jpg',
+  './assets/pun/h6_bot.jpg', './assets/pun/h7_bot.jpg',
+  './assets/pun/h8_bot.jpg',
   './assets/pun/j1_top.jpg', './assets/pun/j1_bot.jpg',
   './assets/pun/j2_top.jpg', './assets/pun/j2_bot.jpg',
   './assets/pun/j3_bot.jpg', './assets/pun/j4_bot.jpg',
-  './assets/pun/j5_bot.jpg'
+  './assets/pun/j5_bot.jpg', './assets/pun/j6_bot.jpg',
+  './assets/pun/j7_bot.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,6 +1,6 @@
 /**
- * 派對遊戲盒 v4.1 — 第 25 款遊戲：🤪 諧音梗挑戰（xyg.lol 風格 AI 合成雙格插畫版）
- * - 全部 34 關（詞語 10 / 成語 8 / 實物 6 / 生活用品 5 / 職業 5）均使用專屬 AI 合成卡通插畫（完全不用 Emoji 出題！）
+ * 派對遊戲盒 v4.2 — 第 25 款遊戲：🤪 諧音梗挑戰（xyg.lol 風格 AI 合成雙格插畫版）
+ * - 全部 50 關（詞語 15 / 成語 11 / 實物 9 / 生活用品 8 / 職業 7）均使用專屬 AI 合成卡通插畫（完全不用 Emoji 出題！）
  * - 致敬 xyg.lol 經典視覺設計：純白圓角大卡＋手繪波浪天藍邊框雙格漫畫（上格「這是○○」／下格「這是 ______」）
  * - 5 欄關卡地圖（黃色目前關卡 / 綠色 ✓ 已破關 / 粉紅 × 已跳過可雪恥，本機自動存檔）
  * - 空白字數方格 ＋ 繁體中文 Wordle 綠/橘/紅逐字回饋（最多顯示最近 3 筆推理紀錄）
@@ -25,7 +25,7 @@ export const PUN_CATEGORIES = [
 const P = (file) => `./assets/pun/${file}.jpg`;
 
 export const PUN_LEVELS = {
-  // --- 📝 詞語（10 關 — 100% 純 AI 生成雙格原創插畫） ---
+  // --- 📝 詞語（15 關 — 100% AI 角色雙格原創插畫） ---
   words: [
     { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('w1_bot'), answer: '寶馬', explain: '兩匹馬緊緊「抱」在一起＝抱馬 → 諧音「寶馬」！' },
     { topLabel: '這是烏龜', topImg: P('w2_top'), bottomLabel: '這是 ______', bottomImg: P('w2_bot'), answer: '規劃', explain: '烏龜戴畫家帽在「畫」畫＝龜畫 → 諧音「規劃」！' },
@@ -36,10 +36,15 @@ export const PUN_LEVELS = {
     { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('w7_bot'), answer: '失蹤', explain: '「獅」子抱著大時「鐘」＝獅鐘 → 諧音「失蹤」！' },
     { topLabel: '這是蜜蜂', topImg: P('w8_top'), bottomLabel: '這是 ______', bottomImg: P('w8_bot'), answer: '烽火', explain: '蜜「蜂」舉著熊熊「火」把＝蜂火 → 諧音「烽火」！' },
     { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('w9_bot'), answer: '氣象', explain: '被丟進垃圾桶遺「棄」的大「象」＝棄象 → 諧音「氣象」！' },
-    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('w10_bot'), answer: '激動', explain: '小「雞」冷到結冰「凍」住了＝雞凍 → 諧音「激動」！' }
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('w10_bot'), answer: '激動', explain: '小「雞」冷到結冰「凍」住了＝雞凍 → 諧音「激動」！' },
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('w11_bot'), answer: '機會', explain: '兩隻小「雞」在白板前開「會」＝雞會 → 諧音「機會」！' },
+    { topLabel: '這是桃子', topImg: P('w4_top'), bottomLabel: '這是 ______', bottomImg: P('w12_bot'), answer: '淘氣', explain: '「桃」子生「氣」冒白煙爆青筋＝桃氣 → 諧音「淘氣」！' },
+    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('w13_bot'), answer: '印象', explain: '紅色大「印」章蓋出一隻大「象」＝印章象 → 諧音「印象」！' },
+    { topLabel: '這是烏龜', topImg: P('w2_top'), bottomLabel: '這是 ______', bottomImg: P('w14_bot'), answer: '閨蜜', explain: '小烏「龜」緊緊抱著一大罐蜂「蜜」＝龜蜜 → 諧音「閨蜜」！' },
+    { topLabel: '這是小豬', topImg: P('j1_top'), bottomLabel: '這是 ______', bottomImg: P('w15_bot'), answer: '珠寶', explain: '小「豬」戴皇冠坐在發光「寶」箱裡＝豬寶 → 諧音「珠寶」！' }
   ],
 
-  // --- 📚 成語（8 關 — 純 AI 雙格插畫 ＋ AI 角色合成成語圖） ---
+  // --- 📚 成語（11 關 — 純 AI 雙格插畫 ＋ AI 角色合成成語圖） ---
   idioms: [
     { topLabel: '這是小強', topImg: P('i2_top'), bottomLabel: '這是 ______', bottomImg: P('i2_bot'), answer: '強強聯手', explain: '兩隻小「強」熱情「聯手」牽手＝「強強聯手」！' },
     { topLabel: '這是黃鱔', topImg: P('i1_top'), bottomLabel: '這是 ______', bottomImg: P('i1_bot'), answer: '善有善報', explain: '兩條黃「鱔」深情擁「抱」＝鱔有鱔抱 → 諧音「善有善報」！' },
@@ -48,35 +53,46 @@ export const PUN_LEVELS = {
     { topLabel: '這是青蛙', topImg: P('w6_top'), bottomLabel: '這是 ______', bottomImg: P('i5_bot'), answer: '井底之蛙', explain: '青蛙坐在磚砌水井裡仰望一小片星空＝「井底之蛙」！' },
     { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('i6_bot'), answer: '走馬看花', explain: '小馬悠哉散步看著眼前滿滿的花朵＝「走馬看花」！' },
     { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('i7_bot'), answer: '如魚得水', explain: '小魚回到滿滿浪花與水滴裡超開心＝「如魚得水」！' },
-    { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('i8_bot'), answer: '一馬當先', explain: '小馬掛上「第 1 名」金牌率先衝過終點線＝「一馬當先」！' }
+    { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('i8_bot'), answer: '一馬當先', explain: '小馬掛上「第 1 名」金牌率先衝過終點線＝「一馬當先」！' },
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('i9_bot'), answer: '雞飛蛋打', explain: '小「雞」嚇到「飛」上天、底下的「蛋」摔破「打」碎＝「雞飛蛋打」！' },
+    { topLabel: '這是烏龜', topImg: P('w2_top'), bottomLabel: '這是 ______', bottomImg: P('i10_bot'), answer: '歸心似箭', explain: '烏「龜」頂著大愛「心」騎在飛「箭」上狂飆＝龜心似箭 → 諧音「歸心似箭」！' },
+    { topLabel: '這是小雞與獅子', topImg: P('i11_top'), bottomLabel: '這是 ______', bottomImg: P('i11_bot'), answer: '機不可失', explain: '小「雞」＋一本「book」書＋「獅」子＝雞 book 獅 → 中英諧音「機不可失」！' }
   ],
 
-  // --- 🎁 實物（6 關 — AI 角色合成創意實物圖） ---
+  // --- 🎁 實物（9 關 — AI 角色合成創意實物圖） ---
   objects: [
     { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('o1_bot'), answer: '馬桶', explain: '小「馬」坐進藍色水「桶」裡＝直球「馬桶」！' },
-    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('o2_bot'), answer: '雨傘', explain: '小「魚」撐著點點大「傘」＝魚傘 → 諧音「雨傘」！' },
-    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('o3_bot'), answer: '相機', explain: '大「象」＋照相「機」＝象機 → 諧音「相機」！' },
-    { topLabel: '這是蜜蜂', topImg: P('w8_top'), bottomLabel: '這是 ______', bottomImg: P('o4_bot'), answer: '風扇', explain: '蜜「蜂」吹著旋轉電「扇」＝蜂扇 → 諧音「風扇」！' },
-    { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('o5_bot'), answer: '獅子頭', explain: '小獅子露出一顆頭泡在熱騰騰青菜湯碗裡＝美食「獅子頭」！' },
-    { topLabel: '這是青蛙', topImg: P('w6_top'), bottomLabel: '這是 ______', bottomImg: P('o6_bot'), answer: '蛙鏡', explain: '青「蛙」戴上超大藍色泳「鏡」＝「蛙鏡」！' }
+    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('o2_bot'), answer: '雨傘', explain: '小「魚」靈活「閃」避路邊的橘白三角錐＝魚閃 → 諧音「雨傘」！' },
+    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('o3_bot'), answer: '相機', explain: '大「象」和小「雞」手牽手在一起＝象雞 → 諧音「相機」！' },
+    { topLabel: '這是蜜蜂', topImg: P('w8_top'), bottomLabel: '這是 ______', bottomImg: P('o4_bot'), answer: '風扇', explain: '可愛蜜「蜂」配上一把展開的大「扇」子＝蜂扇 → 諧音「風扇」！' },
+    { topLabel: '這是青蛙', topImg: P('w6_top'), bottomLabel: '這是 ______', bottomImg: P('o6_bot'), answer: '蛙鏡', explain: '青「蛙」戴上超大藍色泳「鏡」＝「蛙鏡」！' },
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('o7_bot'), answer: '雞排', explain: '四隻小「雞」乖乖「排」成一直線＝雞排隊 → 諧音「雞排」！' },
+    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('o8_bot'), answer: '象棋', explain: '大「象」坐在紅黑棋盤上下「棋」＝「象棋」！' },
+    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('o9_bot'), answer: '魚雷', explain: '小「魚」頭上烏雲密布被金色「雷」電劈下來＝「魚雷」！' },
+    { topLabel: '這是蘋果', topImg: P('i4_top'), bottomLabel: '這是 ______', bottomImg: P('o10_bot'), answer: '蘋果派', explain: '「蘋果」戴派對帽配氣球彩帶開「派」對＝「蘋果派」！' }
   ],
 
-  // --- 🏠 生活用品（5 關 — AI 角色合成創意生活用品圖） ---
+  // --- 🏠 生活用品（8 關 — AI 角色合成創意生活用品圖） ---
   household: [
-    { topLabel: '這是青蛙', topImg: P('w6_top'), bottomLabel: '這是 ______', bottomImg: P('h1_bot'), answer: '襪子', explain: '青「蛙」變身一雙針織長襪＝蛙子 → 諧音「襪子」！' },
-    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('h2_bot'), answer: '橡皮擦', explain: '大「象」坐在粉藍橡皮擦上擦鉛筆線＝象皮擦 → 諧音「橡皮擦」！' },
-    { topLabel: '這是蜜蜂', topImg: P('w8_top'), bottomLabel: '這是 ______', bottomImg: P('h3_bot'), answer: '吹風機', explain: '吹著「蜂」的「機」器＝吹蜂機 → 諧音「吹風機」！' },
-    { topLabel: '這是蘋果', topImg: P('i4_top'), bottomLabel: '這是 ______', bottomImg: P('h4_bot'), answer: '平底鍋', explain: '「蘋」果躺在黑色「底鍋」上＝蘋底鍋 → 諧音「平底鍋」！' },
-    { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('h5_bot'), answer: '馬克杯', explain: '小「馬」從黃色愛心陶瓷「杯」探頭＝「馬克杯」！' }
+    { topLabel: '這是青蛙', topImg: P('w6_top'), bottomLabel: '這是 ______', bottomImg: P('h1_bot'), answer: '襪子', explain: '大青「蛙」抱著咬奶嘴的青蛙小寶寶「子」＝蛙子 → 諧音「襪子」！' },
+    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('h2_bot'), answer: '橡皮擦', explain: '大「象」的「皮」膚起疹子抓癢「擦」藥膏＝象皮擦 → 諧音「橡皮擦」！' },
+    { topLabel: '這是小雞與蜜蜂', topImg: P('h3_top'), bottomLabel: '這是 ______', bottomImg: P('h3_bot'), answer: '吹風機', explain: '小「雞」鼓腮對著蜜「蜂」用力「吹」氣＝吹蜂雞 → 諧音「吹風機」！' },
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('h4_bot'), answer: '洗衣機', explain: '小「雞」在泡泡木盆裡認真手「洗」「衣」服＝洗衣雞 → 諧音「洗衣機」！' },
+    { topLabel: '這是馬', topImg: P('w1_top'), bottomLabel: '這是 ______', bottomImg: P('h5_bot'), answer: '馬克杯', explain: '小「馬」拿著鑿子與木槌正在「刻」石「碑」＝馬刻碑 → 諧音「馬克杯」！' },
+    { topLabel: '這是衣服', topImg: P('j2_top'), bottomLabel: '這是 ______', bottomImg: P('h6_bot'), answer: '衣架', explain: '兩件「衣」服戴紅色拳擊手套在打「架」＝衣打架 → 諧音「衣架」！' },
+    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('h7_bot'), answer: '雨衣', explain: '小「魚」套上一件藍色 T-shirt 穿「衣」服＝魚衣 → 諧音「雨衣」！' },
+    { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('h8_bot'), answer: '冰箱', explain: '整隻大「象」被「冰」封在透明大冰塊裡＝冰象 → 諧音「冰箱」！' }
   ],
 
-  // --- 👨‍💼 職業（5 關 — 純 AI 雙格插畫 ＋ AI 角色合成職業圖） ---
+  // --- 👨‍💼 職業（7 關 — 純 AI 雙格插畫 ＋ AI 角色合成職業圖） ---
   jobs: [
     { topLabel: '這是小豬', topImg: P('j1_top'), bottomLabel: '這是 ______', bottomImg: P('j1_bot'), answer: '主廚', explain: '小「豬」戴白高帽在「廚」房甩鍋炒菜＝豬廚 → 諧音「主廚」！' },
     { topLabel: '這是衣服', topImg: P('j2_top'), bottomLabel: '這是 ______', bottomImg: P('j2_bot'), answer: '醫生', explain: '「衣」服穿上白袍掛聽診器＝衣生 → 諧音「醫生」！' },
     { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('j3_bot'), answer: '司機', explain: '「獅」子戴大盤帽雙手握方向盤＝獅機 → 諧音「司機」！' },
     { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('j4_bot'), answer: '機師', explain: '小「雞」戴飛行員護目鏡開飛機＝雞師 → 諧音「機師」！' },
-    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('j5_bot'), answer: '漁夫', explain: '小「魚」戴竹斗笠拿釣竿釣魚＝魚夫 → 諧音「漁夫」！' }
+    { topLabel: '這是魚', topImg: P('w5_top'), bottomLabel: '這是 ______', bottomImg: P('j5_bot'), answer: '漁夫', explain: '小「魚」戴竹斗笠拿釣竿釣魚＝魚夫 → 諧音「漁夫」！' },
+    { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('j6_bot'), answer: '老師', explain: '長白鬍子、戴老花眼鏡拄拐杖的「老」「獅」＝老獅 → 諧音「老師」！' },
+    { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('j7_bot'), answer: '魔術師', explain: '戴高帽揮舞星星魔杖變「魔術」的「獅」子＝魔術獅 → 諧音「魔術師」！' }
   ]
 };
 
