@@ -3,7 +3,7 @@
  * 預快取所有靜態資源，支援 iPhone 加入主畫面全螢幕離線暢玩
  */
 
-const CACHE_NAME = 'partybox-pwa-v3.0.0';
+const CACHE_NAME = 'partybox-pwa-v3.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',

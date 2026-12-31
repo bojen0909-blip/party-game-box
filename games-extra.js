@@ -181,10 +181,17 @@ export function initExtraGames(hostApi) {
   }
 
   /* ==========================================================================
-   * GAME 2: 🎵 歌詞接力／前奏猜歌
+   * GAME 2: 🎵 歌詞接力／前奏猜歌（越播越長直到猜出 ＋ 有／無主持人雙模式）
    * ========================================================================== */
+  const CLIP_STEPS = [3, 6, 10, 15, 22, 30, Infinity];
+
   const musicState = {
     mode: 'alternate', // alternate | random | custom_age
+    judgeMode: 'hostless', // hostless (無主持人輸歌名自動判) | host (有主持人看謎底判定)
+    hostSecretVisible: false,
+    clipStepIdx: 0, // 0..6 對應 3s, 6s, 10s, 15s, 22s, 30s, Infinity
+    lastPlayedStepIdx: 0,
+    solvedCurrent: false,
     selectedAges: ['senior', 'parent', 'youth', 'kids'],
     genderPref: 'mix', // mix | female | male
     myProfile: null, // 入房報到者填寫的 { name, age, gender }
@@ -194,12 +201,100 @@ export function initExtraGames(hostApi) {
     ],
     deck: [],
     index: 0,
+    audioEl: null,
     ytPlayer: null,
     ytReady: false,
     stopClipTimer: null,
     clipCountdownTimer: null,
     pendingPlay: null
   };
+
+  // JSONP 搜尋 Apple iTunes 正版 30 秒高音質試聽（零 CORS 問題、零版權內嵌封鎖！）
+  function searchItunesJsonp(term, limit = 6) {
+    return new Promise((resolve) => {
+      const cbName = '__itunesCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        resolve([]);
+      }, 8000);
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        script.remove();
+      }
+      window[cbName] = (data) => {
+        cleanup();
+        const items = (data?.results || [])
+          .filter((r) => r.previewUrl)
+          .map((r) => ({
+            title: r.trackName || '',
+            artist: r.artistName || '',
+            year: r.releaseDate ? String(r.releaseDate).slice(0, 4) : '熱門',
+            previewUrl: r.previewUrl,
+            artwork: (r.artworkUrl100 || '').replace('100x100bb', '300x300bb')
+          }));
+        resolve(items);
+      };
+      script.onerror = () => {
+        cleanup();
+        resolve([]);
+      };
+      script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=TW&media=music&entity=song&limit=${limit}&callback=${cbName}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  function ensureAudioEl() {
+    if (!musicState.audioEl) {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.playsInline = true;
+      musicState.audioEl = a;
+    }
+    return musicState.audioEl;
+  }
+
+  // 智慧歌名比對（忽略空白標點、大小寫、度數符號與常見簡繁體差異）
+  function normalizeSongGuess(str) {
+    const simpToTrad = {
+      '爱': '愛', '听': '聽', '来': '來', '话': '話', '气': '氣', '强': '強',
+      '乌': '烏', '酱': '醬', '热': '熱', '学': '學', '猫': '貓', '楼': '樓',
+      '机': '機', '头': '頭', '点': '點', '风': '風', '恋': '戀', '梦': '夢',
+      '国': '國', '华': '華', '声': '聲', '乐': '樂', '这': '這', '里': '裡',
+      '们': '們', '为': '為', '与': '與', '无': '無', '飞': '飛', '开': '開'
+    };
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[°℃c]/g, (m) => (m === 'c' ? 'c' : '度'))
+      .split('')
+      .map((ch) => simpToTrad[ch] || ch)
+      .join('')
+      .replace(/[\s《》「」『』()（）\[\]【】.,，。!！?？·\-_'"~～]/g, '');
+  }
+
+  function isSongTitleMatch(guessRaw, song) {
+    const g = normalizeSongGuess(guessRaw);
+    const t = normalizeSongGuess(song.title);
+    if (!g || !t) return false;
+    if (g === t) return true;
+    // 允許輸入完整歌名附帶歌手（如「鄧麗君月亮代表我的心」），或歌名較長時輸入核心詞（如「熱愛105度」對「熱愛105°C的你」）
+    if (g.includes(t)) return true;
+    if (t.includes(g) && g.length >= Math.min(4, t.length)) return true;
+    // 特例容錯：熱愛105度的你 去掉度/c 也能對
+    const gNum = g.replace(/[度c]/g, '');
+    const tNum = t.replace(/[度c]/g, '');
+    if (gNum && gNum === tNum) return true;
+    if (tNum.includes(gNum) && gNum.length >= 4) return true;
+    return false;
+  }
+
+  function getCurrentRewardPoints() {
+    const usedIdx = musicState.lastPlayedStepIdx;
+    if (usedIdx <= 0) return 3; // 3 秒神耳！
+    if (usedIdx === 1) return 2; // 6 秒高手！
+    return 1;
+  }
 
   function getAllSongs() {
     const custom = loadCustomSongs();
@@ -351,6 +446,13 @@ export function initExtraGames(hostApi) {
     musicState.clipCountdownTimer = null;
     $('yt-wave')?.classList.remove('playing');
     soundFX.setVideoDucking(false);
+    if (musicState.audioEl) {
+      try {
+        musicState.audioEl.pause();
+      } catch {
+        // ignore
+      }
+    }
     if (musicState.ytPlayer && typeof musicState.ytPlayer.pauseVideo === 'function') {
       try {
         musicState.ytPlayer.pauseVideo();
@@ -365,32 +467,160 @@ export function initExtraGames(hostApi) {
     return musicState.deck[musicState.index % musicState.deck.length];
   }
 
+  function renderMusicEscalateUI() {
+    const bar = $('music-escalate-bar');
+    if (bar) {
+      bar.querySelectorAll('.esc-step').forEach((el, i) => {
+        el.classList.toggle('active', i === musicState.clipStepIdx);
+        el.classList.toggle('done', i < musicState.clipStepIdx);
+      });
+    }
+    const nextSec = CLIP_STEPS[Math.min(musicState.clipStepIdx, CLIP_STEPS.length - 1)];
+    const curSec = CLIP_STEPS[Math.min(musicState.lastPlayedStepIdx, CLIP_STEPS.length - 1)];
+    const growBtn = $('btn-play-grow');
+    if (growBtn) {
+      if (nextSec === Infinity) {
+        growBtn.textContent = '♾️ 無上限播到猜出！';
+      } else if (musicState.clipStepIdx === 0) {
+        growBtn.textContent = '▶ 播 3 秒前奏（越播越長）';
+      } else {
+        growBtn.textContent = `▶ 延長播 ${nextSec} 秒（越播越長）`;
+      }
+    }
+    const replayBtn = $('btn-play-replay');
+    if (replayBtn) {
+      replayBtn.textContent = curSec === Infinity ? '🔁 繼續播整首' : `🔁 重聽 ${curSec} 秒`;
+    }
+  }
+
+  function renderMusicJudgePanels() {
+    const isHost = musicState.judgeMode === 'host';
+    $('music-judge-tabs')?.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mjudge === musicState.judgeMode);
+    });
+    $('music-hostless-panel')?.classList.toggle('hidden', isHost);
+    $('music-host-panel')?.classList.toggle('hidden', !isHost);
+
+    const song = currentSong();
+    if (!song) return;
+
+    // 有主持人模式：更新謎底卡與各隊直接給分判定按鈕
+    const secretBody = $('music-host-secret-body');
+    if (secretBody) {
+      secretBody.innerHTML = musicState.hostSecretVisible
+        ? `🎵 正解：<strong>${escapeHtml(song.artist)}《${escapeHtml(song.title)}》</strong>（${escapeHtml(song.year)}）<br/><small>🎤 接力下一句：${escapeHtml(song.lyricAnswer)}</small>`
+        : '🔒 已隱藏謎底（主持人點擊右上角偷看，別讓玩家看到！）';
+    }
+
+    const judgeRow = $('music-host-judge-row');
+    if (judgeRow) {
+      const pts = getCurrentRewardPoints();
+      judgeRow.innerHTML =
+        musicState.teams
+          .map(
+            (t, idx) =>
+              `<button type="button" class="btn btn-success-solid" data-host-award="${idx}">✅ ${escapeHtml(t.name)} 答對 +${pts}分</button>`
+          )
+          .join('') +
+        `<button type="button" class="btn btn-outline" id="btn-host-wrong-extend">❌ 猜錯！再播長一點</button>`;
+
+      judgeRow.querySelectorAll('[data-host-award]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.hostAward);
+          const reward = getCurrentRewardPoints();
+          musicState.teams[idx].score += reward;
+          musicState.solvedCurrent = true;
+          stopMusicPlayback();
+          soundFX.win();
+          triggerConfetti(70);
+          renderMusicScoreboard();
+          revealCurrentSongAnswer(`👑 主持人判定：${musicState.teams[idx].name} 猜中得分 ＋${reward} 分！`);
+        });
+      });
+      $('btn-host-wrong-extend')?.addEventListener('click', () => {
+        soundFX.no();
+        playGrowingClip(false);
+      });
+    }
+  }
+
+  function revealCurrentSongAnswer(customHeader = '') {
+    stopMusicPlayback();
+    const s = currentSong();
+    if (!s) return;
+
+    // 呈現精美專輯封面與真相舞台（無 YouTube 版權內嵌錯誤！）
+    const mount = $('yt-player-mount');
+    if (mount && s.previewUrl) {
+      mount.innerHTML = `
+        <div class="album-reveal-stage">
+          ${s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="${escapeHtml(s.title)}" class="album-reveal-cover" />` : '<div class="album-reveal-fallback">🎵</div>'}
+          <div class="album-reveal-meta">
+            <span class="badge-pill">${escapeHtml(s.eraLabel || '精選金曲')}</span>
+            <strong>${escapeHtml(s.title)}</strong>
+            <small>${escapeHtml(s.artist)}（${escapeHtml(s.year)}）</small>
+          </div>
+        </div>
+      `;
+    }
+    $('yt-curtain').classList.add('revealed');
+
+    const ytLink = s.ytId
+      ? `https://www.youtube.com/watch?v=${encodeURIComponent(s.ytId)}`
+      : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.artist} ${s.title}`)}`;
+
+    const box = $('music-answer-box');
+    box.innerHTML = `
+      ${customHeader ? `<div style="margin-bottom:6px;color:var(--success);font-weight:900;">${escapeHtml(customHeader)}</div>` : ''}
+      <div style="font-size:1.12rem;font-weight:900;">🎉 正解：${escapeHtml(s.artist)}《${escapeHtml(s.title)}》（${escapeHtml(s.year)}）</div>
+      <div style="margin-top:6px;">🎤 <strong>接力下一句：</strong>${escapeHtml(s.lyricAnswer)}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-music-play-full">🎵 播 30 秒高潮大合唱</button>
+        <a href="${ytLink}" target="_blank" rel="noopener" class="btn btn-sm btn-outline" style="text-decoration:none;">🔗 YouTube 看完整 MV</a>
+      </div>
+    `;
+    box.classList.remove('hidden');
+    $('btn-music-play-full')?.addEventListener('click', () => {
+      playSongSnippet(0, 30, true);
+    });
+  }
+
   function renderCurrentSong() {
     stopMusicPlayback();
     const song = currentSong();
     if (!song) return;
+    musicState.clipStepIdx = 0;
+    musicState.lastPlayedStepIdx = 0;
+    musicState.solvedCurrent = false;
+    musicState.hostSecretVisible = false;
+
     $('music-era-badge').textContent = song.eraLabel || (song.era === 'classic' ? '📻 華語經典老歌' : '🔥 抖音／流行新歌');
     $('music-round-num').textContent = `第 ${musicState.index + 1} / ${musicState.deck.length} 首`;
     $('yt-curtain').classList.remove('revealed');
-    $('yt-curtain-status').textContent = '🎧 盲聽遮罩已蓋上！按下方播 3 秒前奏';
+    $('yt-curtain-status').textContent = '🎧 零廣告高音質盲聽就緒！按下方從 3 秒越播越長';
     $('yt-countdown-pill').textContent = '3.0 秒';
     $('music-hint-box').classList.add('hidden');
     $('music-lyric-box').classList.add('hidden');
     $('music-answer-box').classList.add('hidden');
 
-    if (musicState.ytPlayer && musicState.ytReady && typeof musicState.ytPlayer.cueVideoById === 'function') {
-      try {
-        musicState.ytPlayer.cueVideoById({ videoId: song.ytId, startSeconds: song.introStart || 0 });
-      } catch {
-        // ignore
-      }
+    const guessInp = $('input-music-guess');
+    if (guessInp) guessInp.value = '';
+    const fb = $('music-guess-feedback');
+    if (fb) {
+      fb.className = 'music-guess-feedback';
+      fb.textContent = '💡 輸入歌名按送出！猜錯可繼續延長秒數越播越長，越早猜中加分越高（3秒 +3分 / 6秒 +2分 / 其他 +1分）！';
     }
+
+    renderMusicEscalateUI();
+    renderMusicJudgePanels();
   }
 
   async function ensureYtPlayer(song) {
     const YT = await loadYoutubeApi();
     if (musicState.ytPlayer) return musicState.ytPlayer;
     return new Promise((resolve) => {
+      const mount = $('yt-player-mount');
+      if (mount) mount.innerHTML = '';
       musicState.ytPlayer = new YT.Player('yt-player-mount', {
         height: '100%',
         width: '100%',
@@ -414,103 +644,277 @@ export function initExtraGames(hostApi) {
               startClipAutoStop(durationMs);
             }
           },
-          onError: () => {
+          onError: async () => {
+            // 若手動貼上的 YouTube 影片受版權內嵌封鎖，自動即時透過 iTunes 找無版權限制的高音質試聽音檔救援！
             stopMusicPlayback();
-            $('yt-curtain-status').textContent = '⚠️ 此首歌受版權內嵌限制，請點「下一首」或「開啟 YouTube」';
-            showToast('這首歌目前無法內嵌播放，已提示切換方式！');
+            const cur = currentSong();
+            $('yt-curtain-status').textContent = '🔄 偵測到 YouTube 內嵌限制，正在自動切換無限制高音質音源…';
+            const rescued = await searchItunesJsonp(`${cur.artist} ${cur.title}`, 2);
+            if (rescued.length && rescued[0].previewUrl) {
+              cur.previewUrl = rescued[0].previewUrl;
+              cur.artwork = rescued[0].artwork || cur.artwork;
+              showToast('✨ 已自動切換為免版權限制的高音質音源！');
+              playSongSnippet(0, CLIP_STEPS[musicState.lastPlayedStepIdx] || 6);
+            } else {
+              $('yt-curtain-status').textContent = '⚠️ 此首自訂 YouTube 受版權限制，請點「下一首」或直接點「YouTube 開啟」';
+            }
           }
         }
       });
     });
   }
 
-  function startClipAutoStop(durationMs) {
+  function startClipAutoStop(durationMs, isContinuousAudio = false) {
     clearTimeout(musicState.stopClipTimer);
     clearInterval(musicState.clipCountdownTimer);
     const startTs = Date.now();
     $('yt-wave')?.classList.add('playing');
-    $('yt-curtain-status').textContent = '🎵 專心聽！！時間到自動暫停！';
+
+    if (!Number.isFinite(durationMs)) {
+      $('yt-curtain-status').textContent = '♾️ 持續播放中！猜出來直接輸入歌名或按搶答鈴！';
+      $('yt-countdown-pill').textContent = '♾️ 播到猜出';
+      return;
+    }
+
+    const totalSec = Math.round(durationMs / 1000);
+    $('yt-curtain-status').textContent = isContinuousAudio
+      ? '🎶 正在播放 30 秒高音質原曲大合唱！'
+      : `🎵 正在播放 ${totalSec} 秒高音質原曲，專心聽！`;
 
     musicState.clipCountdownTimer = setInterval(() => {
       const remain = Math.max(0, (durationMs - (Date.now() - startTs)) / 1000);
       $('yt-countdown-pill').textContent = `${remain.toFixed(1)} 秒`;
-      if (remain <= 0) {
-        clearInterval(musicState.clipCountdownTimer);
-      }
+      if (remain <= 0) clearInterval(musicState.clipCountdownTimer);
     }, 80);
 
     musicState.stopClipTimer = setTimeout(() => {
       stopMusicPlayback();
-      soundFX.timeUp();
-      $('yt-countdown-pill').textContent = '⏱️ 時間到！請搶答！';
-      $('yt-curtain-status').textContent = '🚨 3 秒結束！快喊歌名或再聽副歌！';
+      if (!isContinuousAudio) soundFX.timeUp();
+      const nextSec = CLIP_STEPS[Math.min(musicState.clipStepIdx, CLIP_STEPS.length - 1)];
+      const nextTxt = nextSec === Infinity ? '播到猜出' : `延長播 ${nextSec} 秒`;
+      $('yt-countdown-pill').textContent = `⏱️ ${totalSec} 秒結束！`;
+      $('yt-curtain-status').textContent = isContinuousAudio
+        ? '🎵 播放完畢！按「下一首 ⏭️」繼續挑戰！'
+        : `🚨 猜到了嗎？還沒猜出可點「▶ ${nextTxt}」！`;
     }, durationMs);
   }
 
-  async function playSongSnippet(startSec, durationSec) {
+  async function playSongSnippet(startSec, durationSec, isFullRevealPlay = false) {
     const song = currentSong();
     if (!song) return;
     stopMusicPlayback();
     soundFX.setVideoDucking(true);
-    $('yt-curtain-status').textContent = '⏳ 正在載入 YouTube 音訊…';
-    $('yt-countdown-pill').textContent = `${durationSec.toFixed(1)} 秒`;
+    const durationMs = Number.isFinite(durationSec) ? durationSec * 1000 : Infinity;
 
+    // 優先使用 100% 無廣告、零版權內嵌封鎖的官方 30 秒高音質音檔 (.m4a)！
+    if (song.previewUrl) {
+      const audio = ensureAudioEl();
+      audio.loop = !Number.isFinite(durationSec);
+      const safeStart = Math.min(18, Math.max(0, startSec));
+      $('yt-curtain-status').textContent = '⏳ 正在載入高音質原曲…';
+      $('yt-countdown-pill').textContent = Number.isFinite(durationSec) ? `${durationSec.toFixed(1)} 秒` : '♾️ 播到猜出';
+
+      try {
+        if (audio.src !== song.previewUrl) {
+          audio.src = song.previewUrl;
+          audio.load();
+        }
+        const beginPlay = () => {
+          try {
+            audio.currentTime = safeStart;
+          } catch {
+            // Safari 若尚未載入 metadata 則於 playing 後 seek
+          }
+          const p = audio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (safeStart > 0 && Math.abs(audio.currentTime - safeStart) > 1) {
+                try { audio.currentTime = safeStart; } catch {}
+              }
+              startClipAutoStop(durationMs, isFullRevealPlay);
+            }).catch(() => {
+              soundFX.setVideoDucking(false);
+              $('yt-curtain-status').textContent = '⚠️ 請再點一次播放按鈕以啟動手機音訊！';
+            });
+          } else {
+            startClipAutoStop(durationMs, isFullRevealPlay);
+          }
+        };
+
+        if (audio.readyState >= 1) {
+          beginPlay();
+        } else {
+          audio.onloadedmetadata = () => {
+            audio.onloadedmetadata = null;
+            beginPlay();
+          };
+          audio.onerror = () => {
+            audio.onerror = null;
+            soundFX.setVideoDucking(false);
+            $('yt-curtain-status').textContent = '⚠️ 音檔載入暫時逾時，請確認網路或按下一首！';
+          };
+        }
+      } catch {
+        soundFX.setVideoDucking(false);
+        showToast('音訊播放失敗，請再點一次試試！');
+      }
+      return;
+    }
+
+    // 後備：手動貼上的純 YouTube 連結（若遇版權封鎖會在 onError 自動搜 iTunes 救援！）
+    $('yt-curtain-status').textContent = '⏳ 正在載入 YouTube 音訊…';
+    $('yt-countdown-pill').textContent = Number.isFinite(durationSec) ? `${durationSec.toFixed(1)} 秒` : '♾️ 播到猜出';
     try {
       const player = await ensureYtPlayer(song);
-      musicState.pendingPlay = { durationMs: durationSec * 1000 };
+      musicState.pendingPlay = { durationMs };
       player.loadVideoById({ videoId: song.ytId, startSeconds: startSec });
       player.playVideo();
-      // 安全後備計時（若緩衝稍久，最多延遲 6 秒後強制收尾）
       setTimeout(() => {
         if (musicState.pendingPlay) {
-          const { durationMs } = musicState.pendingPlay;
+          const { durationMs: ms } = musicState.pendingPlay;
           musicState.pendingPlay = null;
-          startClipAutoStop(durationMs);
+          startClipAutoStop(ms, isFullRevealPlay);
         }
       }, 2800);
     } catch {
-      showToast('YouTube 播放器載入失敗，請確認網路連線！');
+      showToast('播放器載入失敗，請確認網路連線！');
       soundFX.setVideoDucking(false);
     }
   }
 
+  function playGrowingClip(fromChorus = false, isReplay = false) {
+    const song = currentSong();
+    if (!song) return;
+    const stepToPlay = isReplay
+      ? musicState.lastPlayedStepIdx
+      : Math.min(musicState.clipStepIdx, CLIP_STEPS.length - 1);
+    const durationSec = CLIP_STEPS[stepToPlay];
+    musicState.lastPlayedStepIdx = stepToPlay;
+    if (!isReplay && musicState.clipStepIdx < CLIP_STEPS.length - 1) {
+      musicState.clipStepIdx += 1;
+    }
+    renderMusicEscalateUI();
+    renderMusicJudgePanels();
+    // 對於 30 秒原曲音檔：前段從 0 秒播起，跳後段高潮從 12 秒播起！
+    const startAt = song.previewUrl
+      ? (fromChorus ? 12 : 0)
+      : (fromChorus ? (song.chorusStart || 45) : (song.introStart || 0));
+    playSongSnippet(startAt, durationSec, false);
+  }
+
   function openAddSongModal() {
     openActionModal(
-      '➕ 手動加入 YouTube 歌曲',
+      '➕ 手動加入歌曲（支援直接搜尋零版權限制！）',
       `
-      <form class="action-form-stack" id="form-add-yt-song">
-        <label>YouTube 網址或影片 ID（必填）
-          <input type="text" class="action-input" id="yt-in-url" placeholder="貼上 https://youtu.be/... 或 youtube.com/watch?v=..." required />
-        </label>
-        <label>歌名（必填）
-          <input type="text" class="action-input" id="yt-in-title" placeholder="例如：愛拼才會贏" maxlength="30" required />
-        </label>
-        <label>歌手名稱（必填）
-          <input type="text" class="action-input" id="yt-in-artist" placeholder="例如：葉啟田" maxlength="24" required />
-        </label>
-        <label>歌單分類＆適合年齡層
-          <select class="action-select" id="yt-in-age">
-            <option value="senior|classic">📻 華語經典老歌（50歲＋懷舊）</option>
-            <option value="parent|classic">📻 華語經典老歌（30–50歲千禧）</option>
-            <option value="youth|modern">🔥 流行新歌（18–30歲潮流）</option>
-            <option value="kids|modern">🔥 抖音洗腦新歌（18歲以下）</option>
-          </select>
-        </label>
-        <label>前奏起播秒數（預設 0 秒，若 MV 前面有劇情可填 15）
-          <input type="number" class="action-input" id="yt-in-start" value="0" min="0" max="300" />
-        </label>
-        <label>🎤 歌詞接力上半句（選填）
-          <input type="text" class="action-input" id="yt-in-lprompt" placeholder="例如：三分天註定，七分靠打拼……" />
-        </label>
-        <label>🎤 歌詞接力正解下一句（選填）
-          <input type="text" class="action-input" id="yt-in-lanswer" placeholder="例如：愛拼才會贏！" />
-        </label>
-        <button type="submit" class="btn btn-primary btn-block">💾 儲存並加入歌單</button>
-      </form>
+      <div class="action-form-stack">
+        <div class="host-secret-card" style="margin-bottom:4px;">
+          <strong style="display:block;margin-bottom:6px;">🔍 方法一（最推薦・零版權內嵌限制）：搜尋歌名一鍵加入</strong>
+          <div class="inline-add-form">
+            <input type="text" class="action-input" id="itunes-search-input" placeholder="輸入歌名或歌手（如：周杰倫 晴天、田馥甄 小幸運）" />
+            <button type="button" class="btn btn-sm btn-primary" id="btn-itunes-search">🔍 搜尋</button>
+          </div>
+          <div id="itunes-search-results" class="custom-words-list" style="margin-top:8px;max-height:190px;overflow-y:auto;"></div>
+        </div>
+
+        <details class="accordion" style="margin-top:2px;">
+          <summary>🎬 方法二：手動貼上 YouTube 網址加入</summary>
+          <form class="action-form-stack" id="form-add-yt-song" style="margin-top:10px;">
+            <label>YouTube 網址或影片 ID（必填）
+              <input type="text" class="action-input" id="yt-in-url" placeholder="貼上 https://youtu.be/... 或 youtube.com/watch?v=..." required />
+            </label>
+            <label>歌名（必填）
+              <input type="text" class="action-input" id="yt-in-title" placeholder="例如：愛拼才會贏" maxlength="30" required />
+            </label>
+            <label>歌手名稱（必填）
+              <input type="text" class="action-input" id="yt-in-artist" placeholder="例如：葉啟田" maxlength="24" required />
+            </label>
+            <label>歌單分類＆適合年齡層
+              <select class="action-select" id="yt-in-age">
+                <option value="senior|classic">📻 華語經典老歌（50歲＋懷舊）</option>
+                <option value="parent|classic">📻 華語經典老歌（30–50歲千禧）</option>
+                <option value="youth|modern">🔥 流行新歌（18–30歲潮流）</option>
+                <option value="kids|modern">🔥 抖音洗腦新歌（18歲以下）</option>
+              </select>
+            </label>
+            <label>🎤 歌詞接力上半句（選填）
+              <input type="text" class="action-input" id="yt-in-lprompt" placeholder="例如：三分天註定，七分靠打拼……" />
+            </label>
+            <label>🎤 歌詞接力正解下一句（選填）
+              <input type="text" class="action-input" id="yt-in-lanswer" placeholder="例如：愛拼才會贏！" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">💾 儲存並加入歌單</button>
+          </form>
+        </details>
+      </div>
       `
     );
 
-    $('form-add-yt-song').addEventListener('submit', (e) => {
+    const doSearch = async () => {
+      const term = $('itunes-search-input').value.trim();
+      if (!term) return;
+      const box = $('itunes-search-results');
+      box.innerHTML = '<small>⏳ 正在搜尋正版高音質試聽音源…</small>';
+      const hits = await searchItunesJsonp(term, 6);
+      if (!hits.length) {
+        box.innerHTML = '<small style="color:var(--danger)">找不到符合的試聽歌曲，請換個關鍵字試試！</small>';
+        return;
+      }
+      box.innerHTML = hits
+        .map(
+          (h, idx) => `
+        <div class="custom-word-item">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            ${h.artwork ? `<img src="${escapeHtml(h.artwork)}" alt="" style="width:36px;height:36px;border-radius:8px;flex-shrink:0;" />` : ''}
+            <div style="min-width:0;">
+              <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.title)}</strong>
+              <small style="color:var(--text-muted)">${escapeHtml(h.artist)} (${escapeHtml(h.year)})</small>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-accent" data-add-itunes="${idx}">＋加入</button>
+        </div>`
+        )
+        .join('');
+      box.querySelectorAll('[data-add-itunes]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const picked = hits[Number(b.dataset.addItunes)];
+          const yr = parseInt(picked.year, 10) || 2020;
+          const isClassic = yr < 2012;
+          const newSong = {
+            id: 'custom_' + Date.now(),
+            isCustom: true,
+            era: isClassic ? 'classic' : 'modern',
+            ageGroup: yr < 2000 ? 'senior' : yr < 2012 ? 'parent' : yr < 2021 ? 'youth' : 'kids',
+            vibe: 'all',
+            eraLabel: isClassic ? '✨ 自訂老歌' : '✨ 自訂新歌',
+            title: picked.title,
+            artist: picked.artist,
+            year: picked.year,
+            previewUrl: picked.previewUrl,
+            artwork: picked.artwork,
+            ytId: '',
+            introStart: 0,
+            chorusStart: 12,
+            hint: `手動搜尋加入的金曲（${picked.artist}・${Array.from(picked.title).length} 字歌名）`,
+            lyricPrompt: '（本曲為手動搜尋加入，請直接聽旋律搶答歌名！）',
+            lyricAnswer: `${picked.artist}《${picked.title}》`
+          };
+          const customs = loadCustomSongs();
+          customs.unshift(newSong);
+          saveCustomSongs(customs);
+          soundFX.win();
+          closeActionModal();
+          buildMusicDeck();
+          showToast(`✨ 已加入《${newSong.title}》（零廣告無版權封鎖音源）！`);
+        });
+      });
+    };
+
+    $('btn-itunes-search').addEventListener('click', doSearch);
+    $('itunes-search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+    });
+
+    $('form-add-yt-song').addEventListener('submit', async (e) => {
       e.preventDefault();
       const ytId = extractYoutubeId($('yt-in-url').value);
       if (!ytId) {
@@ -518,7 +922,10 @@ export function initExtraGames(hostApi) {
         return;
       }
       const [ageGroup, era] = $('yt-in-age').value.split('|');
-      const startSec = Math.max(0, Number($('yt-in-start').value) || 0);
+      const title = $('yt-in-title').value.trim();
+      const artist = $('yt-in-artist').value.trim();
+      // 順手嘗試搜尋 iTunes 無版權封鎖音檔一起綁定，保證 100% 播得出來！
+      const rescued = await searchItunesJsonp(`${artist} ${title}`, 1);
       const newSong = {
         id: 'custom_' + Date.now(),
         isCustom: true,
@@ -526,15 +933,17 @@ export function initExtraGames(hostApi) {
         ageGroup,
         vibe: 'all',
         eraLabel: era === 'classic' ? '✨ 自訂老歌' : '✨ 自訂新歌',
-        title: $('yt-in-title').value.trim(),
-        artist: $('yt-in-artist').value.trim(),
+        title,
+        artist,
         year: '自訂',
         ytId,
-        introStart: startSec,
-        chorusStart: startSec + 35,
-        hint: `手動加入的自訂金曲（${$('yt-in-title').value.trim().length} 字歌名）`,
+        previewUrl: rescued[0]?.previewUrl || '',
+        artwork: rescued[0]?.artwork || '',
+        introStart: 0,
+        chorusStart: 35,
+        hint: `手動加入的自訂金曲（${Array.from(title).length} 字歌名）`,
         lyricPrompt: $('yt-in-lprompt').value.trim() || '（本曲未填歌詞接力題，直接聽前奏猜歌！）',
-        lyricAnswer: $('yt-in-lanswer').value.trim() || `${$('yt-in-artist').value.trim()}《${$('yt-in-title').value.trim()}》`
+        lyricAnswer: $('yt-in-lanswer').value.trim() || `${artist}《${title}》`
       };
       const customs = loadCustomSongs();
       customs.unshift(newSong);
@@ -653,7 +1062,9 @@ export function initExtraGames(hostApi) {
       renderRoomBar('music', 'music-room-bar', {
         getCreateOpts: () => ({
           playerCount: Math.max(2, musicState.teams.length),
-          modeOpt: musicState.mode === 'alternate' ? 0 : musicState.mode === 'random' ? 1 : 2
+          modeOpt:
+            (musicState.mode === 'alternate' ? 0 : musicState.mode === 'random' ? 1 : 2) |
+            (musicState.judgeMode === 'host' ? 4 : 0)
         }),
         onRoundChange: (room) => {
           musicState.index = (room.round - 1) % Math.max(1, musicState.deck.length);
@@ -669,6 +1080,60 @@ export function initExtraGames(hostApi) {
         syncMusicModeTabs();
         buildMusicDeck(activeRooms.music ? activeRooms.music.seed : null);
       });
+    });
+
+    $('music-judge-tabs').querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        musicState.judgeMode = btn.dataset.mjudge;
+        musicState.hostSecretVisible = false;
+        renderMusicJudgePanels();
+        showToast(
+          musicState.judgeMode === 'host'
+            ? '👑 已切換「有主持人模式」：主持人可偷看謎底判定得分！'
+            : '🤖 已切換「無主持人模式」：全場直接輸入歌名自動判定！'
+        );
+      });
+    });
+
+    $('btn-music-host-peek').addEventListener('click', () => {
+      soundFX.flip();
+      musicState.hostSecretVisible = !musicState.hostSecretVisible;
+      renderMusicJudgePanels();
+    });
+
+    // 無主持人模式：輸入歌名自動比對判定！
+    $('form-music-guess').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('input-music-guess');
+      const guess = inp.value.trim();
+      if (!guess) return;
+      const song = currentSong();
+      const fb = $('music-guess-feedback');
+
+      if (isSongTitleMatch(guess, song)) {
+        const pts = getCurrentRewardPoints();
+        musicState.solvedCurrent = true;
+        // 優先幫目前第一隊（或入房者所屬隊伍）自動加分，同時提示可點計分板微調
+        if (musicState.teams.length) {
+          musicState.teams[0].score += pts;
+          renderMusicScoreboard();
+        }
+        soundFX.win();
+        triggerConfetti(90);
+        const who = musicState.myProfile ? `【${musicState.myProfile.name}】` : '神耳玩家';
+        fb.className = 'music-guess-feedback ok';
+        fb.textContent = `🎉 恭喜 ${who} 猜對《${song.title}》！獲得神耳加分 ＋${pts} 分！（可在左側計分板指定給對應隊伍）`;
+        inp.value = '';
+        revealCurrentSongAnswer(`🎯 ${who} 輸入「${guess}」精準命中 ＋${pts} 分！`);
+      } else {
+        soundFX.no();
+        const nextSec = CLIP_STEPS[Math.min(musicState.clipStepIdx, CLIP_STEPS.length - 1)];
+        const nextHint = nextSec === Infinity ? '♾️ 無上限播到猜出' : `▶ 延長播 ${nextSec} 秒`;
+        fb.className = 'music-guess-feedback wrong';
+        fb.textContent = `❌ 「${guess}」還沒猜中喔！提示：歌名共 ${Array.from(song.title).length} 個字，快按「${nextHint}」繼續聽！`;
+        inp.select();
+      }
     });
 
     $('music-gender-pick').querySelectorAll('button').forEach((btn) => {
@@ -687,20 +1152,22 @@ export function initExtraGames(hostApi) {
       soundFX.click();
       musicState.teams.pop();
       renderMusicScoreboard();
+      renderMusicJudgePanels();
     });
     $('btn-music-team-plus').addEventListener('click', () => {
       if (musicState.teams.length >= 8) return;
       soundFX.click();
       musicState.teams.push({ name: `第 ${musicState.teams.length + 1} 隊`, score: 0 });
       renderMusicScoreboard();
+      renderMusicJudgePanels();
     });
 
     $('btn-music-add-song').addEventListener('click', () => { soundFX.click(); openAddSongModal(); });
     $('btn-music-manage-songs').addEventListener('click', () => { soundFX.click(); openManageSongsModal(); });
 
-    $('btn-play-3s').addEventListener('click', () => playSongSnippet(currentSong().introStart || 0, 3));
-    $('btn-play-chorus-3s').addEventListener('click', () => playSongSnippet(currentSong().chorusStart || 45, 3));
-    $('btn-play-5s').addEventListener('click', () => playSongSnippet(currentSong().introStart || 0, 5));
+    $('btn-play-grow').addEventListener('click', () => playGrowingClip(false, false));
+    $('btn-play-chorus-3s').addEventListener('click', () => playGrowingClip(true, false));
+    $('btn-play-replay').addEventListener('click', () => playGrowingClip(false, true));
     $('btn-music-stop').addEventListener('click', () => { soundFX.click(); stopMusicPlayback(); });
 
     $('btn-music-hint').addEventListener('click', () => {
@@ -730,31 +1197,12 @@ export function initExtraGames(hostApi) {
       void btn.offsetWidth;
       btn.classList.add('ringing');
       const who = musicState.myProfile ? `【${musicState.myProfile.name}】` : '有人';
-      showToast(`🚨 叮咚！${who}搶答成功！快喊出歌名或唱出下一句！`);
+      showToast(`🚨 叮咚！${who}搶答成功！請主持人判定答案！`);
     });
 
     $('btn-music-reveal').addEventListener('click', () => {
       soundFX.win();
-      const s = currentSong();
-      $('yt-curtain').classList.add('revealed');
-      const box = $('music-answer-box');
-      box.innerHTML = `
-        <div style="font-size:1.12rem;font-weight:900;">🎉 正解：${escapeHtml(s.artist)}《${escapeHtml(s.title)}》（${escapeHtml(s.year)}）</div>
-        <div style="margin-top:6px;">🎤 <strong>接力下一句：</strong>${escapeHtml(s.lyricAnswer)}</div>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-primary" id="btn-music-play-full">🎵 播副歌一起大合唱</button>
-          <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.ytId)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline" style="text-decoration:none;">🔗 YouTube 開啟</a>
-        </div>
-      `;
-      box.classList.remove('hidden');
-      $('btn-music-play-full')?.addEventListener('click', () => {
-        stopMusicPlayback();
-        soundFX.setVideoDucking(true);
-        ensureYtPlayer(s).then((p) => {
-          p.loadVideoById({ videoId: s.ytId, startSeconds: s.chorusStart || 45 });
-          p.playVideo();
-        });
-      });
+      revealCurrentSongAnswer();
     });
 
     $('btn-music-next').addEventListener('click', () => {
@@ -971,6 +1419,7 @@ export function initExtraGames(hostApi) {
    * GAME 4: 💣 終極密碼（1～100 / 1～500 + 輸家任務抽籤）
    * ========================================================================== */
   const bombState = {
+    hostMode: 'hostless', // hostless (電腦隨機抽密碼) | host (真人主持自訂密碼)
     maxNum: 100,
     low: 1,
     high: 100,
@@ -1067,6 +1516,37 @@ export function initExtraGames(hostApi) {
       });
     refreshBombRoomBar();
 
+    $('bomb-host-tabs')?.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        bombState.hostMode = btn.dataset.bhost;
+        $('bomb-host-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+        $('bomb-host-setter').classList.toggle('hidden', bombState.hostMode !== 'host');
+        if (bombState.hostMode === 'hostless') {
+          resetBombRound(activeRooms.bomb ? activeRooms.bomb.seed : null, activeRooms.bomb ? activeRooms.bomb.round : 1);
+          showToast('🤖 電腦主持：已由系統重新秘密抽出終極密碼，主揪一起猜！');
+        } else {
+          showToast('👑 真人主持：可在上方秘密輸入終極密碼陷害大家！');
+        }
+      });
+    });
+
+    $('form-bomb-host-secret')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = parseInt($('input-bomb-host-secret').value, 10);
+      if (Number.isNaN(raw) || raw <= 1 || raw >= bombState.maxNum) {
+        soundFX.no();
+        showToast(`請輸入 2 到 ${bombState.maxNum - 1} 之間的秘密密碼喔！`);
+        return;
+      }
+      resetBombRound();
+      bombState.secret = raw;
+      $('input-bomb-host-secret').value = '';
+      $('bomb-host-secret-status').textContent = `🔒 主持人自訂終極密碼已秘密鎖定（範圍 1～${bombState.maxNum}），快叫大家開始猜！`;
+      soundFX.win();
+      showToast('🔒 秘密終極密碼已鎖定！快開始猜數字！');
+    });
+
     $('bomb-max-tabs').querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         soundFX.click();
@@ -1150,16 +1630,67 @@ export function initExtraGames(hostApi) {
   }
 
   /* ==========================================================================
-   * GAME 5: 🐢 海龜湯（情境猜謎）
+   * GAME 5: 🐢 海龜湯（情境猜謎：電腦主持自動關鍵詞推理 ＋ 真人主持 ＋ 防雷筆記）
    * ========================================================================== */
   const turtleState = {
-    role: 'host', // host | player
+    role: 'hostless', // hostless (電腦主持自動比對線索) | host (真人主持看湯底) | player (進房純防雷筆記)
     customSoups: [],
     idx: 0,
     qCount: 0,
     hintsOpened: 0,
-    answerShown: false
+    answerShown: false,
+    aiLogs: []
   };
+
+  // 電腦主持智慧關鍵字比對：把使用者輸入的推理詞／問句與湯底＆提示比對，給予即時「命中／有關／無關」判定！
+  function evaluateTurtleAiClue(guessRaw, soup) {
+    const clean = String(guessRaw || '').trim();
+    if (!clean) return { level: 'none', msg: '請先輸入你想驗證的線索或關鍵詞！' };
+
+    const stopWords = new Set(['是', '嗎', '嗎', '的', '了', '有', '沒', '不', '在', '跟', '和', '與', '這', '那', '個', '人', '會', '被', '把', '很', '他', '她', '它', '他', '什麼', '為什麼', '請問', '是不是', '有沒有', '因為', '所以', '一個', '有關']);
+    const corpusAns = soup.answer;
+    const corpusHints = (soup.hints || []).join(' ');
+    const fullCorpus = corpusAns + ' ' + corpusHints;
+
+    // 抽出所有 2 字元與 3 字元詞段做比對（對繁體中文問句極度友善！）
+    const stripped = clean.replace(/[？?！!，,。.\s]/g, '');
+    const tokens = [];
+    for (let len = 3; len >= 2; len--) {
+      for (let i = 0; i <= stripped.length - len; i++) {
+        const sub = stripped.slice(i, i + len);
+        if (!stopWords.has(sub)) tokens.push(sub);
+      }
+    }
+    if (stripped.length === 1 && !stopWords.has(stripped)) tokens.push(stripped);
+
+    const matchedAns = tokens.filter((t) => corpusAns.includes(t) && !soup.surface.includes(t));
+    const matchedHint = tokens.filter((t) => corpusHints.includes(t) && !soup.surface.includes(t));
+    const matchedSurfaceOnly = tokens.filter((t) => fullCorpus.includes(t));
+
+    if (matchedAns.length >= 2 || (matchedAns.length === 1 && matchedAns[0].length >= 2)) {
+      const hitWord = matchedAns[0];
+      return {
+        level: 'hit',
+        msg: `🔥 電腦主持判定：大命中！！「${hitWord}」就是核心真相的關鍵字！快繼續往這個方向拼出完整故事！`
+      };
+    }
+    if (matchedHint.length >= 1) {
+      return {
+        level: 'yes',
+        msg: `⭕ 電腦主持判定：方向對了！「${clean}」與隱藏線索有關喔！`
+      };
+    }
+    if (matchedSurfaceOnly.length >= 1) {
+      return {
+        level: 'yes',
+        msg: `⭕ 電腦主持判定：是！這點跟湯面事件有關，試著再追問更核心的原因！`
+      };
+    }
+    return {
+      level: 'no',
+      msg: `❌ 電腦主持判定：無關／不是！真相裡沒有提到「${clean}」，換個腦洞方向猜看看！`
+    };
+  }
 
   function getSoupPool() {
     const all = [...turtleState.customSoups, ...TURTLE_SOUPS];
@@ -1176,34 +1707,58 @@ export function initExtraGames(hostApi) {
     $('turtle-surface').textContent = soup.surface;
     $('turtle-q-count').textContent = String(turtleState.qCount);
 
+    $('turtle-hostless-panel')?.classList.toggle('hidden', turtleState.role !== 'hostless');
     $('turtle-host-panel').classList.toggle('hidden', turtleState.role !== 'host');
     $('turtle-player-panel').classList.toggle('hidden', turtleState.role !== 'player');
+    $('turtle-role-tabs')?.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.trole === turtleState.role);
+    });
 
-    // 提示區
+    // 提示區（電腦主持與真人主持同步共用！）
     const hints = soup.hints || [];
-    const hBox = $('turtle-hints-box');
-    hBox.innerHTML = hints
+    const hintsHtml = hints
       .slice(0, turtleState.hintsOpened)
       .map((h, i) => `<div class="hint-bubble"><strong>💡 線索 ${i + 1}：</strong>${escapeHtml(h)}</div>`)
       .join('');
-    $('btn-turtle-hint').disabled = turtleState.hintsOpened >= hints.length;
-    $('btn-turtle-hint').textContent =
-      turtleState.hintsOpened >= hints.length ? '💡 提示已全開' : `💡 開提示 (${turtleState.hintsOpened}/${hints.length})`;
+    $('turtle-hints-box').innerHTML = hintsHtml;
+    if ($('turtle-ai-hints-box')) $('turtle-ai-hints-box').innerHTML = hintsHtml;
 
-    const ansEl = $('turtle-answer-text');
-    ansEl.textContent = `🔐 完整湯底：${soup.answer}`;
-    ansEl.classList.toggle('hidden', !turtleState.answerShown);
+    const hintBtnText = turtleState.hintsOpened >= hints.length ? '💡 提示已全開' : `💡 開提示 (${turtleState.hintsOpened}/${hints.length})`;
+    $('btn-turtle-hint').disabled = turtleState.hintsOpened >= hints.length;
+    $('btn-turtle-hint').textContent = hintBtnText;
+    if ($('btn-turtle-ai-hint')) {
+      $('btn-turtle-ai-hint').disabled = turtleState.hintsOpened >= hints.length;
+      $('btn-turtle-ai-hint').textContent = hintBtnText;
+    }
+
+    const ansText = `🔐 完整湯底：${soup.answer}`;
+    $('turtle-answer-text').textContent = ansText;
+    $('turtle-answer-text').classList.toggle('hidden', !turtleState.answerShown);
+    if ($('turtle-ai-answer-text')) {
+      $('turtle-ai-answer-text').textContent = ansText;
+      $('turtle-ai-answer-text').classList.toggle('hidden', !turtleState.answerShown);
+    }
+
+    if ($('turtle-ai-log')) {
+      $('turtle-ai-log').innerHTML = turtleState.aiLogs.length
+        ? turtleState.aiLogs
+            .slice(0, 10)
+            .map((l) => `<div class="mini-log-item"><span>🔍 ${escapeHtml(l.q)}</span><strong>${l.tag}</strong></div>`)
+            .join('')
+        : '<small>尚無驗證紀錄，試著輸入 2～4 字關鍵詞考驗電腦主持！</small>';
+    }
   }
 
   function setupTurtleGame() {
     const refreshTurtleRoomBar = () =>
       renderRoomBar('turtle', 'turtle-room-bar', {
-        getCreateOpts: () => ({ playerCount: 5, modeOpt: 0 }),
+        getCreateOpts: () => ({ playerCount: 5, modeOpt: turtleState.role === 'host' ? 1 : 0 }),
         onRoundChange: (room) => {
           turtleState.idx = room.round - 1;
           turtleState.qCount = 0;
           turtleState.hintsOpened = 0;
           turtleState.answerShown = false;
+          turtleState.aiLogs = [];
           renderTurtleUI();
         }
       });
@@ -1240,10 +1795,46 @@ export function initExtraGames(hostApi) {
       turtleState.hintsOpened += 1;
       renderTurtleUI();
     });
+    $('btn-turtle-ai-hint')?.addEventListener('click', () => {
+      soundFX.hint();
+      turtleState.hintsOpened += 1;
+      renderTurtleUI();
+    });
 
     $('btn-turtle-reveal').addEventListener('click', () => {
       soundFX.flip();
       turtleState.answerShown = !turtleState.answerShown;
+      renderTurtleUI();
+    });
+    $('btn-turtle-ai-reveal')?.addEventListener('click', () => {
+      soundFX.flip();
+      turtleState.answerShown = !turtleState.answerShown;
+      renderTurtleUI();
+    });
+
+    $('form-turtle-ai-guess')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('input-turtle-ai-guess');
+      const q = inp.value.trim();
+      if (!q) return;
+      const pool = getSoupPool();
+      const soup = pool[((turtleState.idx % pool.length) + pool.length) % pool.length];
+      const res = evaluateTurtleAiClue(q, soup);
+      const fb = $('turtle-ai-feedback');
+      fb.textContent = res.msg;
+      fb.className = `music-guess-feedback ${res.level === 'hit' || res.level === 'yes' ? 'ok' : 'wrong'}`;
+
+      if (res.level === 'hit') {
+        soundFX.win();
+        turtleState.aiLogs.unshift({ q, tag: '🔥 命中核心！' });
+      } else if (res.level === 'yes') {
+        soundFX.yes();
+        turtleState.aiLogs.unshift({ q, tag: '⭕ 有關！' });
+      } else {
+        soundFX.no();
+        turtleState.aiLogs.unshift({ q, tag: '❌ 無關' });
+      }
+      inp.value = '';
       renderTurtleUI();
     });
 
@@ -1253,7 +1844,12 @@ export function initExtraGames(hostApi) {
       turtleState.qCount = 0;
       turtleState.hintsOpened = 0;
       turtleState.answerShown = false;
+      turtleState.aiLogs = [];
       $('turtle-last-reply').textContent = '已換新湯！點擊上方音效鍵回應大家～';
+      if ($('turtle-ai-feedback')) {
+        $('turtle-ai-feedback').className = 'music-guess-feedback';
+        $('turtle-ai-feedback').textContent = '🥣 新的一碗海龜湯上桌！湯底已鎖定，輸入關鍵詞開始推理吧！';
+      }
       if (activeRooms.turtle) {
         activeRooms.turtle.round = Math.max(1, turtleState.idx + 1);
         refreshTurtleRoomBar();
@@ -1449,6 +2045,17 @@ export function initExtraGames(hostApi) {
       });
     refreshRhythmRoomBar();
     renderRhythmConfig();
+
+    $('rhythm-host-tabs')?.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        const isHumanHost = btn.dataset.rhost === 'host';
+        $('rhythm-host-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+        rhythmState.showRadar = isHumanHost;
+        $('chk-rhythm-radar').checked = isHumanHost;
+        showToast(isHumanHost ? '👑 真人裁判模式：已開啟紅燈地雷雷達抓犯規！' : '🤖 電腦鼓點主持：已隱藏紅燈提示，主揪也能一起專心拍手！');
+      });
+    });
 
     $('rhythm-mode-tabs').querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1868,6 +2475,7 @@ export function initExtraGames(hostApi) {
    * GAME 9: 🐺 狼人殺（角色能力說明卡 ＋ 語音法官引導進程 ＋ QR開房發牌）
    * ========================================================================== */
   const wwState = {
+    hostMode: 'hostless', // hostless (電腦語音法官・鎖上帝防雷) | host (真人法官・解鎖上帝視角)
     playerCount: 8,
     useHunter: true,
     useGuard: false,
@@ -1980,7 +2588,10 @@ export function initExtraGames(hostApi) {
       });
     });
 
-    // 藥水與法官存活名單
+    // 藥水與法官存活名單（電腦主持模式鎖定上帝視角防主揪劇透！）
+    const isHumanHost = wwState.hostMode === 'host';
+    $('btn-ww-toggle-god').classList.toggle('hidden', !isHumanHost);
+    if (!isHumanHost) wwState.godVisible = false;
     $('btn-ww-heal').textContent = wwState.healUsed ? '🧪 女巫解藥：已使用' : '🧪 女巫解藥：尚未使用';
     $('btn-ww-poison').textContent = wwState.poisonUsed ? '☠️ 女巫毒藥：已使用' : '☠️ 女巫毒藥：尚未使用';
 
@@ -1996,7 +2607,7 @@ export function initExtraGames(hostApi) {
             <small>${a.alive ? '存活中' : '已出局'}</small>
           </div>
           <span class="roster-role-tag ${wwState.godVisible ? (role.team === 'wolf' ? 'tag-und' : 'tag-civ') : ''}">
-            ${wwState.godVisible ? `${role.emoji} ${role.name}` : '🔒 點上方開啟上帝視角'}
+            ${wwState.godVisible ? `${role.emoji} ${role.name}` : isHumanHost ? '🔒 點上方開上帝視角' : '🤖 電腦主持防雷鎖定'}
           </span>
         </div>`;
       })
@@ -2110,6 +2721,17 @@ export function initExtraGames(hostApi) {
       $('ww-voice-status').textContent = '⏹️ 已停止語音引導。';
       $('ww-voice-steps').querySelectorAll('.voice-step-btn').forEach((b) => b.classList.remove('speaking'));
     });
+    $('ww-host-tabs')?.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        wwState.hostMode = btn.dataset.wwhost;
+        wwState.godVisible = false;
+        $('ww-host-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+        renderWerewolfUI();
+        showToast(wwState.hostMode === 'host' ? '👑 真人法官模式：已解鎖上帝看全體身分！' : '🤖 電腦語音法官模式：已上鎖上帝視角，主揪可放心一起玩！');
+      });
+    });
+
     $('btn-ww-toggle-god').addEventListener('click', () => {
       soundFX.click();
       wwState.godVisible = !wwState.godVisible;
@@ -2123,6 +2745,8 @@ export function initExtraGames(hostApi) {
    * GAME 10: ⚔️ 阿瓦隆（角色能力卡 ＋ 自動夜晚情報 ＋ 閉眼相認語音 ＋ 秘密任務）
    * ========================================================================== */
   const avState = {
+    hostMode: 'hostless', // hostless (電腦語音引導・主揪一起玩) | host (真人裁判上帝輔助)
+    hostRevealed: false,
     playerCount: 6,
     usePM: true,
     useMordred: false,
@@ -2215,6 +2839,16 @@ export function initExtraGames(hostApi) {
     $('av-p-val').textContent = String(avState.playerCount);
     $('av-round-label').textContent = `第 ${avState.round} 局`;
     const cfg = AVALON_BOARD_CONFIG[avState.playerCount];
+
+    const avHostCard = $('av-host-quick-card');
+    if (avHostCard) {
+      avHostCard.classList.toggle('hidden', avState.hostMode !== 'host');
+      if (avState.hostMode === 'host') {
+        $('av-host-quick-body').innerHTML = avState.hostRevealed
+          ? avState.assignments.map((a) => `${a.seat}號:${AVALON_ROLES[a.roleId].emoji}${AVALON_ROLES[a.roleId].name}`).join(' ｜ ')
+          : '🔒 已隱藏全體身分（真人主持人點右上角偷看）';
+      }
+    }
 
     const counts = {};
     avState.assignments.forEach((a) => { counts[a.roleId] = (counts[a.roleId] || 0) + 1; });
@@ -2468,6 +3102,23 @@ export function initExtraGames(hostApi) {
       $('av-voice-status').textContent = '⏹️ 已停止語音引導。';
       $('av-voice-steps').querySelectorAll('.voice-step-btn').forEach((b) => b.classList.remove('speaking'));
     });
+    $('av-host-tabs')?.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        avState.hostMode = btn.dataset.avhost;
+        avState.hostRevealed = false;
+        $('av-host-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+        renderAvalonUI();
+        showToast(avState.hostMode === 'host' ? '👑 真人裁判模式：已開啟裁判偷看全體身分卡！' : '🤖 電腦語音主持模式：主揪可安心下場同玩！');
+      });
+    });
+
+    $('btn-av-host-peek')?.addEventListener('click', () => {
+      soundFX.flip();
+      avState.hostRevealed = !avState.hostRevealed;
+      renderAvalonUI();
+    });
+
     $('btn-av-reveal-all').addEventListener('click', () => { soundFX.flip(); openAvalonRevealModal(); });
   }
 
@@ -2499,13 +3150,20 @@ export function initExtraGames(hostApi) {
       activeRooms[g] = { ...decoded, round: Math.max(1, initialRound) };
 
       if (g === 'music') {
-        musicState.mode = decoded.modeOpt === 0 ? 'alternate' : decoded.modeOpt === 1 ? 'random' : 'custom_age';
+        const playlistBits = decoded.modeOpt & 3;
+        musicState.mode = playlistBits === 0 ? 'alternate' : playlistBits === 1 ? 'random' : 'custom_age';
+        musicState.judgeMode = (decoded.modeOpt & 4) !== 0 ? 'host' : 'hostless';
         syncMusicModeTabs();
         buildMusicDeck(decoded.seed);
         musicState.index = (activeRooms.music.round - 1) % Math.max(1, musicState.deck.length);
         renderCurrentSong();
         renderRoomBar('music', 'music-room-bar', {
-          getCreateOpts: () => ({ playerCount: musicState.teams.length, modeOpt: decoded.modeOpt }),
+          getCreateOpts: () => ({
+            playerCount: musicState.teams.length,
+            modeOpt:
+              (musicState.mode === 'alternate' ? 0 : musicState.mode === 'random' ? 1 : 2) |
+              (musicState.judgeMode === 'host' ? 4 : 0)
+          }),
           onRoundChange: (r) => {
             musicState.index = (r.round - 1) % Math.max(1, musicState.deck.length);
             renderCurrentSong();
@@ -2530,12 +3188,12 @@ export function initExtraGames(hostApi) {
           onRoundChange: (r) => resetBombRound(r.seed, r.round)
         });
       } else if (g === 'turtle') {
-        turtleState.role = 'player'; // 進房玩家預設進「防雷偵探視角」，絕不劇透湯底！
+        turtleState.role = decoded.modeOpt === 1 ? 'player' : 'hostless';
         turtleState.idx = activeRooms.turtle.round - 1;
-        $('turtle-role-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.trole === 'player'));
+        turtleState.aiLogs = [];
         renderRoomBar('turtle', 'turtle-room-bar', {
-          getCreateOpts: () => ({ playerCount: decoded.playerCount, modeOpt: 0 }),
-          onRoundChange: (r) => { turtleState.idx = r.round - 1; renderTurtleUI(); }
+          getCreateOpts: () => ({ playerCount: decoded.playerCount, modeOpt: decoded.modeOpt }),
+          onRoundChange: (r) => { turtleState.idx = r.round - 1; turtleState.aiLogs = []; renderTurtleUI(); }
         });
         renderTurtleUI();
       } else if (g === 'rhythm') {

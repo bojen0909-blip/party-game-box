@@ -384,12 +384,14 @@ const ucLocalSetup = {
   undercoverCount: 1,
   blankCount: 0,
   selectedCategories: ['taiwan', 'entertainment', 'classroom', 'life', 'party'],
+  hasHumanHost: false, // false = 電腦主持（主揪一起玩）, true = 真人主持（裁判謎底卡）
   timerSeconds: 60,
   peekMode: 'tap',
   blankCanGuess: true,
   revealOnEliminate: true,
   savedNames: loadSavedNames()
 };
+let ucHostQuickRevealed = false;
 
 const ucRoomSetup = {
   playerCount: 6,
@@ -570,6 +572,7 @@ function startLocalUndercoverGame() {
   localPlayMode = 'vote';
   pkMarkedIds.clear();
   dealViewedCurrent = false;
+  ucHostQuickRevealed = false;
   switchView('view-uc-deal');
   renderDealCard();
 }
@@ -646,6 +649,18 @@ function renderLocalPlayBoard() {
     }
   } else {
     timerBar.classList.add('hidden');
+  }
+
+  // 僅在「真人主持模式」顯示裁判快覽卡；電腦主持模式則隱藏防止主揪看到劇透
+  const hostCard = $('uc-host-quick-card');
+  if (hostCard) {
+    hostCard.classList.toggle('hidden', !ucLocalSetup.hasHumanHost);
+    if (ucLocalSetup.hasHumanHost) {
+      const bodyEl = $('uc-host-quick-body');
+      bodyEl.innerHTML = ucHostQuickRevealed
+        ? `🙂 平民詞：<strong>${escapeHtml(g.civilianWord)}</strong> ｜ 🕶️ 臥底詞：<strong>${escapeHtml(g.undercoverWord)}</strong><br/><small>${g.players.map((p) => `${p.name}(${p.role === 'undercover' ? '臥底' : p.role === 'blank' ? '白板' : '平民'})`).join('、')}</small>`
+        : '🔒 已隱藏謎底（真人主持人點右上角偷看，別讓玩家瞥到！）';
+    }
   }
 
   // 模式說明
@@ -1380,6 +1395,21 @@ function initApp() {
   $('btn-local-blk-plus').addEventListener('click', () => { soundFX.click(); ucLocalSetup.blankCount += 1; renderUcSetupUI(); });
   $('btn-reset-names').addEventListener('click', () => { soundFX.click(); ucLocalSetup.savedNames = []; persistSavedNames([]); renderUcSetupUI(); });
   $('btn-reset-used-words').addEventListener('click', () => { soundFX.click(); resetUsedPairs(); renderUcSetupUI(); showToast('已重置出題紀錄！'); });
+
+  $('local-host-options')?.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      soundFX.click();
+      ucLocalSetup.hasHumanHost = btn.dataset.uchost === '1';
+      $('local-host-options').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      showToast(ucLocalSetup.hasHumanHost ? '👑 真人主持模式：討論頁會提供主持人謎底卡！' : '🤖 電腦主持模式：主揪也能下場一起玩！');
+    });
+  });
+
+  $('btn-uc-host-peek')?.addEventListener('click', () => {
+    soundFX.flip();
+    ucHostQuickRevealed = !ucHostQuickRevealed;
+    renderLocalPlayBoard();
+  });
 
   $('local-timer-options').querySelectorAll('button').forEach((btn) => {
     btn.addEventListener('click', () => {

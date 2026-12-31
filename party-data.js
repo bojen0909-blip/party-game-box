@@ -44,6 +44,8 @@ export const BUILTIN_SONGS = [
   // --- 華語經典老歌（爸媽與長輩主場 12 首） ---
   {
     id: 'c1',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b2/9d/0d/b29d0d31-c953-b35c-b58c-801910b4e0aa/mzaf_10866410845539945773.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/a2/0f/f1a20fe8-b3e1-21fe-384c-00e88f011e8c/18UMGIM42059.rgb.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'female',
@@ -60,6 +62,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c2',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/17/d6/d017d671-4714-33f2-b677-1550a0c3abbd/mzaf_2365300924396614655.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/70/80/49/7080491b-2f95-704f-a196-58ad8f33b268/09UMGIM22413.rgb.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'female',
@@ -76,6 +80,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c3',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/20/ea/8e/20ea8e61-e3cb-4a32-1305-1bf314d8b53a/mzaf_15129192660820939860.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/f6/7f/e2/f67fe262-8303-d556-2284-541ee5e1e703/dj.fwydjubj.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'male',
@@ -92,6 +98,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c4',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/86/89/158689df-c0eb-24fd-5041-2e933fc8de7c/mzaf_9552080877385567935.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/77/e8/12/77e812b2-f84f-74c5-3a89-1fc2c8c445e6/4715202200351.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'female',
@@ -108,6 +116,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c5',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ac/fb/45/acfb45f6-86f6-a61d-9585-f6223e2f5293/mzaf_14957491645624046760.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/a3/b4/49/a3b44940-9cdf-618b-41b5-e1ec8265afe4/dj.tcffrslk.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'male',
@@ -124,6 +134,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c6',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/da/81/f1/da81f153-bd58-4fa6-0adf-5de9750bc12a/mzaf_16564787789955659195.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/dc/4c/63/dc4c637b-804c-7b37-e8a1-c2a1fd6e053d/06UMGIM62118.rgb.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'male',
@@ -140,6 +152,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c7',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/5d/70/14/5d7014dc-7733-a377-92bc-1200d3c25f23/mzaf_18130387136063461807.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/b3/90/2a/b3902af2-11ba-b01d-a1f9-ae892f0754dc/RD-1919.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'female',
@@ -156,6 +170,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c8',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/63/07/c4/6307c434-78c2-a320-fe13-8aa38062dfdd/mzaf_9886669892307492444.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/0a/83/2d/0a832da4-a5ee-3cd0-f47d-5029bf756cd1/638865213985.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'all',
@@ -172,6 +188,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c9',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/c1/f9/58c1f9e5-bf0e-135b-2c98-971de9b0ab35/mzaf_215617786302938193.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/55/d7/93/55d793f9-1cbd-51d2-780a-b14b085111d0/4710149701770_cover.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'female',
@@ -188,6 +206,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c10',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/47/34/6d/47346d4f-4570-07d3-9503-bfd1ba8d0bb7/mzaf_8710990891504578487.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/d9/6e/5b/d96e5b27-9d31-4ac1-1bd0-cd057ed64ace/4710616566819.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'male',
@@ -204,6 +224,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c11',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/28/38/62/283862bd-bf93-1865-2aec-172c1ac0ac4b/mzaf_3144956199985617812.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/df/b9/9b/dfb99ba5-eca3-4355-d3a9-c306cf07df8d/825646143108.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'female',
@@ -220,6 +242,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'c12',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0d/0a/1f/0d0a1f64-1faa-01a3-6b82-3f71c7f1ad53/mzaf_6171234305789252058.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/9b/98/eb/9b98ebae-69b1-8009-678c-65e94124e0a8/dj.cqtiyqmo.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'parent',
     vibe: 'male',
@@ -238,6 +262,8 @@ export const BUILTIN_SONGS = [
   // --- 抖音／流行新歌（小孩與年輕主場 12 首） ---
   {
     id: 'm1',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/e7/ad/43e7adf3-eb02-5c43-b9f6-028a785e4249/mzaf_13698831968428000945.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f5/6e/4e/f56e4ef5-d32e-5045-0e3c-b809ecae2019/Here_I_Am_3000.png/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'kids',
     vibe: 'male',
@@ -254,6 +280,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm2',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/19/31/2e/19312e5e-3fcb-c59c-fe35-6fe431bfad67/mzaf_14325981858551569708.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/98/fc/97/98fc9712-1d85-708c-fe22-35734176f445/5054197969614.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'male',
@@ -270,6 +298,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm3',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/07/65/ed07651a-f348-3b7c-4aba-d666b3606946/mzaf_5806429344424646657.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/5b/63/0c/5b630c9d-3b66-d1fa-9c2e-c7ceeac165fb/886449697779.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'female',
@@ -286,6 +316,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm4',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/9d/de/a59dde59-d295-b922-e78c-88b969f61c2d/mzaf_15129751321384603625.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f4/3e/72/f43e726a-5f6c-5fa5-8b3e-5d5afd70b284/4711228312467.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'female',
@@ -302,6 +334,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm5',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b3/3f/b1/b33fb158-c5f9-4e44-cbcc-9f46b23642b0/mzaf_2277403908128486962.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/10/ba/77/10ba77f4-47ae-8cb6-2913-cf49b78452b5/1..jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'all',
@@ -318,6 +352,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm6',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/21/95/fc/2195fc03-7b97-ecf2-d94c-565953fbeaf6/mzaf_13364580786128200519.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2f/fd/80/2ffd80da-797f-2a9f-f7c1-9c7f34c802f0/21UM1IM38495.rgb.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'kids',
     vibe: 'male',
@@ -334,6 +370,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm7',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/24/59/e5245986-c2d0-a701-5bde-bbc9373da1dc/mzaf_13819014783674734406.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/58/28/f4/5828f491-62ab-61b6-25b4-23838e4f1dcf/dj.sxbqzong.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'female',
@@ -350,6 +388,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm8',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/af/d8/da/afd8daa7-b2aa-fb44-b4e0-258ad25187f5/mzaf_18323630198043973445.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/1b/63/9e/1b639e5b-f8ca-a6e1-8612-6396bc9ff0eb/4711448407424.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'parent',
     vibe: 'all',
@@ -366,6 +406,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm9',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/60/f9/5e/60f95e0a-1508-e0c6-f2a6-e61968d6dd7c/mzaf_785119938142350568.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a4/58/75/a4587565-4551-7778-227b-d8d001dc7efd/5054197465970.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'youth',
     vibe: 'all',
@@ -382,6 +424,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm10',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/ef/28/d0ef2858-a29f-1ac2-dd8f-a29d771f3834/mzaf_14062461099591973242.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5d/00/ec/5d00ecc7-60c7-1656-b4cd-9e06044e549e/25UMGIM42803.rgb.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'kids',
     vibe: 'female',
@@ -398,6 +442,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm11',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/c9/35/11c93506-eb1d-691d-4a19-5f2c484d89e4/mzaf_17516179018777837077.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f4/cc/0e/f4cc0ec0-19b8-b3a3-cb6e-6b94bbf532dd/697794440879.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'kids',
     vibe: 'female',
@@ -414,6 +460,8 @@ export const BUILTIN_SONGS = [
   },
   {
     id: 'm12',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1e/64/41/1e644195-37c2-22bd-da08-ca2133de02aa/mzaf_5147800977918659510.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5c/86/27/5c8627d2-719a-07ca-1713-17ad694fc141/196872814286.jpg/300x300bb.jpg',
     era: 'modern',
     ageGroup: 'kids',
     vibe: 'male',

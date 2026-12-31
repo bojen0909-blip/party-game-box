@@ -259,7 +259,14 @@
               </div>
 
               <div class="panel">
-                <div class="panel-header"><h3>⚙️ 派對規則與倒數計時</h3></div>
+                <div class="panel-header"><h3>⚙️ 派對規則與主持人模式</h3></div>
+                <div class="setting-row">
+                  <div><strong>🤖 電腦主持／真人主持</strong><small>電腦主持讓主揪也能下場玩；真人主持解鎖裁判謎底卡</small></div>
+                  <div class="segmented" id="local-host-options">
+                    <button type="button" data-uchost="0" class="active">🤖 電腦主持</button>
+                    <button type="button" data-uchost="1">👑 真人主持</button>
+                  </div>
+                </div>
                 <div class="setting-row">
                   <div><strong>⏱️ 發言倒數計時（含緊張配樂）</strong><small>每人一句話形容的限時</small></div>
                   <div class="segmented" id="local-timer-options">
@@ -448,6 +455,15 @@
                 <small>想不到怎麼用一句話製造反差笑點？點下方抽不爆雷的形容切入靈感！</small>
               </div>
               <button type="button" class="btn btn-accent btn-sm" id="btn-open-hint-picker">💡 領取詞窮提示</button>
+            </div>
+
+            <!-- 僅在「有主持人模式」顯示的裁判快覽卡 -->
+            <div class="host-secret-card hidden" id="uc-host-quick-card">
+              <div class="panel-header" style="margin-bottom:6px;">
+                <strong>👑 主持人裁判謎底卡</strong>
+                <button type="button" class="chip-btn" id="btn-uc-host-peek">👁️ 顯示／隱藏謎底</button>
+              </div>
+              <div class="host-secret-body" id="uc-host-quick-body">🔒 已隱藏謎底（主持人點擊偷看平民詞、臥底詞與全體身分）</div>
             </div>
           </div>
 
@@ -650,10 +666,16 @@
               </div>
 
               <!-- 歌單模式切換 -->
-              <div class="segmented" id="music-mode-tabs" style="width:100%; display:grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 12px;">
+              <div class="segmented" id="music-mode-tabs" style="width:100%; display:grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 10px;">
                 <button type="button" class="active" data-mmode="alternate">⚖️ 老歌新歌各半</button>
                 <button type="button" data-mmode="random">🎲 隨機熱門</button>
                 <button type="button" data-mmode="custom_age">🎂 年齡性別客製</button>
+              </div>
+
+              <!-- 電腦主持／真人主持切換 -->
+              <div class="segmented segmented-lg" id="music-judge-tabs" style="margin-bottom: 12px;">
+                <button type="button" class="active" data-mjudge="hostless">🤖 電腦主持（主揪開房也能玩・輸歌名自動判）</button>
+                <button type="button" data-mjudge="host">👑 真人主持（主持人看謎底手動判定）</button>
               </div>
 
               <!-- 年齡層與性別快選（讓入房或同桌玩家挑選參與者年齡性別，動態設計題庫！） -->
@@ -707,22 +729,52 @@
                 </div>
               </div>
 
-              <!-- 播放控制按鈕列 -->
+              <!-- 越播越長階梯指示條 -->
+              <div class="escalate-steps-bar" id="music-escalate-bar">
+                <span class="esc-step active">3秒</span>
+                <span class="esc-step">6秒</span>
+                <span class="esc-step">10秒</span>
+                <span class="esc-step">15秒</span>
+                <span class="esc-step">22秒</span>
+                <span class="esc-step">30秒</span>
+                <span class="esc-step">♾️播到猜出</span>
+              </div>
+
+              <!-- 播放控制按鈕列（越播越長直到猜出！） -->
               <div class="music-controls-grid">
-                <button type="button" class="btn btn-primary btn-lg" id="btn-play-3s">▶ 播 3 秒前奏</button>
-                <button type="button" class="btn btn-accent btn-lg" id="btn-play-chorus-3s">⏩ 跳副歌播 3 秒</button>
+                <button type="button" class="btn btn-primary btn-lg" id="btn-play-grow">▶ 播 3 秒前奏（越播越長）</button>
+                <button type="button" class="btn btn-accent btn-lg" id="btn-play-chorus-3s">⏩ 跳副歌越播越長</button>
               </div>
               <div class="music-sub-controls">
-                <button type="button" class="btn btn-sm btn-outline" id="btn-play-5s">⏱️ 播 5 秒</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-play-replay">🔁 重聽目前長度</button>
                 <button type="button" class="btn btn-sm btn-outline" id="btn-music-hint">💡 看線索</button>
                 <button type="button" class="btn btn-sm btn-outline" id="btn-music-lyric-mode">🎤 歌詞接力</button>
                 <button type="button" class="btn btn-sm btn-outline" id="btn-music-stop">⏹️ 暫停</button>
               </div>
 
-              <!-- 搶答大鈴鐺（尤其多人入房時超好用！） -->
-              <button type="button" class="btn buzzer-btn btn-block" id="btn-music-buzzer">
-                🚨 搶答鈴！我知道這首歌！
-              </button>
+              <!-- 模式 A：無主持人（直接輸入歌名，系統自動比對判定！） -->
+              <div class="music-guess-panel" id="music-hostless-panel">
+                <form class="music-guess-form" id="form-music-guess">
+                  <input type="text" id="input-music-guess" class="action-input" placeholder="⌨️ 輸入歌名猜歌（支援進房各自手機搶答！）" autocomplete="off" />
+                  <button type="submit" class="btn btn-primary">送出猜歌 🎯</button>
+                </form>
+                <div class="music-guess-feedback" id="music-guess-feedback">💡 猜錯會自動解鎖更長秒數，越早猜中加分越高（3秒 +3分 / 6秒 +2分 / 其他 +1分）！</div>
+              </div>
+
+              <!-- 模式 B：有主持人（防偷看謎底卡 ＋ 快捷判定給分） -->
+              <div class="music-host-panel hidden" id="music-host-panel">
+                <div class="host-secret-card">
+                  <div class="panel-header" style="margin-bottom:8px;">
+                    <strong>👑 主持人專屬謎底卡</strong>
+                    <button type="button" class="chip-btn" id="btn-music-host-peek">👁️ 顯示／隱藏謎底</button>
+                  </div>
+                  <div class="host-secret-body" id="music-host-secret-body">🔒 已隱藏謎底（主持人點擊右上角偷看）</div>
+                </div>
+                <div class="host-judge-row" id="music-host-judge-row"></div>
+                <button type="button" class="btn buzzer-btn btn-block" id="btn-music-buzzer" style="margin-top:8px;">
+                  🚨 玩家搶答鈴！（按下立即暫停音樂）
+                </button>
+              </div>
 
               <!-- 提示 / 歌詞接力 / 答案揭曉盒 -->
               <div class="music-info-box hidden" id="music-hint-box"></div>
@@ -730,7 +782,7 @@
               <div class="music-answer-box hidden" id="music-answer-box"></div>
 
               <div class="mode-btn-row" style="margin-top: 12px;">
-                <button type="button" class="btn btn-outline" id="btn-music-reveal">👀 揭曉歌名＆歌詞</button>
+                <button type="button" class="btn btn-outline" id="btn-music-reveal">🏳️ 揭曉歌名＆歌詞</button>
                 <button type="button" class="btn btn-primary" id="btn-music-next">下一首 ⏭️</button>
               </div>
             </div>
@@ -834,6 +886,20 @@
 
         <div class="game-room-bar" id="bomb-room-bar"></div>
 
+        <!-- 終極密碼：電腦主持／真人主持切換 -->
+        <div class="segmented segmented-lg" id="bomb-host-tabs">
+          <button type="button" class="active" data-bhost="hostless">🤖 電腦主持（系統抽密碼・主揪一起猜）</button>
+          <button type="button" data-bhost="host">👑 真人主持（主持人偷設秘密密碼）</button>
+        </div>
+
+        <div class="panel hidden" id="bomb-host-setter">
+          <form class="inline-add-form" id="form-bomb-host-secret">
+            <input type="password" id="input-bomb-host-secret" inputmode="numeric" placeholder="👑 主持人偷偷輸入終極密碼（不顯示數字）" />
+            <button type="submit" class="btn btn-sm btn-accent">🔒 鎖定秘密密碼</button>
+          </form>
+          <p class="hint-note" id="bomb-host-secret-status">尚未鎖定自訂密碼（目前使用隨機密碼），輸入後按鎖定即可開始陷害大家！</p>
+        </div>
+
         <div class="responsive-2col">
           <div class="panel bomb-stage" id="bomb-stage-card">
             <div class="bomb-turn-bar">
@@ -909,10 +975,11 @@
 
         <div class="game-room-bar" id="turtle-room-bar"></div>
 
-        <!-- 視角切換（開房後玩家選偵探視角絕不爆雷！） -->
-        <div class="segmented segmented-lg" id="turtle-role-tabs">
-          <button type="button" class="active" data-trole="host">👑 主持人視角（看湯底＆回答）</button>
-          <button type="button" data-trole="player">🕵️ 玩家視角（防雷只看湯面）</button>
+        <!-- 海龜湯：電腦主持／真人主持／進房防雷切換 -->
+        <div class="segmented" id="turtle-role-tabs" style="width:100%; display:grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
+          <button type="button" class="active" data-trole="hostless">🤖 電腦主持（全員輸入猜）</button>
+          <button type="button" data-trole="host">👑 真人主持（看湯底回答）</button>
+          <button type="button" data-trole="player">🕵️ 進房防雷筆記</button>
         </div>
 
         <div class="responsive-2col">
@@ -924,7 +991,7 @@
             </div>
             <h3 class="turtle-title" id="turtle-title">半夜的蛋糕</h3>
             <div class="soup-surface-box">
-              <small>🥣 湯面（主持人唸給大家聽）</small>
+              <small>🥣 湯面（唸給大家聽的離奇結局）</small>
               <p id="turtle-surface"></p>
             </div>
 
@@ -935,8 +1002,30 @@
             <button type="button" class="btn btn-ghost btn-block" id="btn-turtle-add-custom" style="margin-top: 6px;">✨ 我要出自己的自訂海龜湯</button>
           </div>
 
-          <!-- 主持人控制區 -->
-          <div id="turtle-host-panel">
+          <!-- 無主持人：全員一起猜（輸入關鍵字系統自動判有／無關，主揪不劇透！） -->
+          <div id="turtle-hostless-panel">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>🤖 系統自動推理問答（主揪也能一起猜！）</h3>
+                <button type="button" class="chip-btn" id="btn-turtle-ai-hint">💡 開線索提示</button>
+              </div>
+              <p class="hint-note" style="margin: 0 0 10px;">輸入你們懷疑的關鍵詞（例如：生日、電梯、雨傘、打嗝、燈塔、光頭、冰塊…），系統自動比對湯底告訴你有沒有命中！</p>
+              <form class="music-guess-form" id="form-turtle-ai-guess">
+                <input type="text" id="input-turtle-ai-guess" class="action-input" placeholder="🔍 輸入猜測關鍵詞或線索…" autocomplete="off" />
+                <button type="submit" class="btn btn-primary">驗證線索</button>
+              </form>
+              <div class="music-guess-feedback" id="turtle-ai-feedback">🥣 湯底已防雷上鎖！大家快一起輸入線索抽絲剝繭吧！</div>
+              <div class="hint-output-list" id="turtle-ai-hints-box"></div>
+              <div class="mini-log-list" id="turtle-ai-log" style="margin-top: 10px;"></div>
+              <div class="soup-answer-box">
+                <button type="button" class="btn btn-accent btn-block" id="btn-turtle-ai-reveal">🔓 大家推理完畢！揭曉完整湯底</button>
+                <p class="hidden" id="turtle-ai-answer-text"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 有主持人控制區 -->
+          <div class="hidden" id="turtle-host-panel">
             <div class="panel">
               <div class="panel-header">
                 <h3>🎙️ 主持人音效回應鍵</h3>
@@ -989,6 +1078,12 @@
         </div>
 
         <div class="game-room-bar" id="rhythm-room-bar"></div>
+
+        <!-- 節奏拍手接龍：電腦主持／真人裁判切換 -->
+        <div class="segmented segmented-lg" id="rhythm-host-tabs">
+          <button type="button" class="active" data-rhost="hostless">🤖 電腦主持（自動鼓點・主揪一起拍）</button>
+          <button type="button" data-rhost="host">👑 真人主持（裁判雷達紅燈抓犯規）</button>
+        </div>
 
         <div class="segmented segmented-lg" id="rhythm-mode-tabs">
           <button type="button" class="active" data-rmode="multiple">🔢 Ｎ的倍數（逢 N 拍手）</button>
@@ -1221,6 +1316,12 @@
 
         <div class="game-room-bar" id="ww-room-bar"></div>
 
+        <!-- 狼人殺：電腦語音主持／真人上帝切換 -->
+        <div class="segmented segmented-lg" id="ww-host-tabs">
+          <button type="button" class="active" data-wwhost="hostless">🤖 電腦主持（AI語音法官・主揪一起玩）</button>
+          <button type="button" data-wwhost="host">👑 真人主持（上帝視角＆藥水控場）</button>
+        </div>
+
         <div class="game-art-header">
           <img src="./assets/art_werewolf.jpg" alt="狼人殺夜晚主題插畫" />
           <div class="game-art-caption">
@@ -1312,6 +1413,20 @@
         </div>
 
         <div class="game-room-bar" id="av-room-bar"></div>
+
+        <!-- 阿瓦隆：電腦語音主持／真人裁判切換 -->
+        <div class="segmented segmented-lg" id="av-host-tabs">
+          <button type="button" class="active" data-avhost="hostless">🤖 電腦主持（語音相認・主揪一起玩）</button>
+          <button type="button" data-avhost="host">👑 真人主持（裁判上帝偷看輔助）</button>
+        </div>
+
+        <div class="host-secret-card hidden" id="av-host-quick-card" style="margin-bottom:14px;">
+          <div class="panel-header" style="margin-bottom:6px;">
+            <strong>👑 阿瓦隆裁判上帝快覽卡</strong>
+            <button type="button" class="chip-btn" id="btn-av-host-peek">👁️ 顯示／隱藏全體陣營</button>
+          </div>
+          <div class="host-secret-body" id="av-host-quick-body">🔒 已隱藏全體身分（主持人點右上角偷看）</div>
+        </div>
 
         <div class="game-art-header">
           <img src="./assets/art_avalon.jpg" alt="阿瓦隆圓桌騎士插畫" />
