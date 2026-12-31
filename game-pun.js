@@ -36,7 +36,7 @@ export const PUN_LEVELS = {
     { topLabel: '這是獅子', topImg: P('w7_top'), bottomLabel: '這是 ______', bottomImg: P('w7_bot'), answer: '失蹤', explain: '「獅」子抱著大時「鐘」＝獅鐘 → 諧音「失蹤」！' },
     { topLabel: '這是蜜蜂', topImg: P('w8_top'), bottomLabel: '這是 ______', bottomImg: P('w8_bot'), answer: '烽火', explain: '蜜「蜂」舉著熊熊「火」把＝蜂火 → 諧音「烽火」！' },
     { topLabel: '這是大象', topImg: P('w9_top'), bottomLabel: '這是 ______', bottomImg: P('w9_bot'), answer: '氣象', explain: '被丟進垃圾桶遺「棄」的大「象」＝棄象 → 諧音「氣象」！' },
-    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('w10_bot'), answer: '冷氣', explain: '冷到結冰發抖的「冷雞」→ 台灣超鬧諧音「冷氣」！' }
+    { topLabel: '這是小雞', topImg: P('w10_top'), bottomLabel: '這是 ______', bottomImg: P('w10_bot'), answer: '激動', explain: '小「雞」冷到結冰「凍」住了＝雞凍 → 諧音「激動」！' }
   ],
 
   // --- 📚 成語（8 關 — 純 AI 雙格插畫 ＋ AI 角色合成成語圖） ---

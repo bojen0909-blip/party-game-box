@@ -4,7 +4,7 @@
  * - 圖片／圖示（含全部 50 張諧音梗插畫）全部預快取，iPhone 離線照樣 100% 顯示！
  */
 
-const CACHE_NAME = 'partybox-pwa-v4.1.1';
+const CACHE_NAME = 'partybox-pwa-v4.1.2';
 const CORE_ASSETS = [
   './',
   './index.html',
