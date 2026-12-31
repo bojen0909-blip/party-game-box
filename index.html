@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>派對遊戲盒｜10款全家聚會遊戲 App（含誰是臥底・狼人殺・阿瓦隆）</title>
-  <meta name="description" content="可愛搞笑 10 合 1 全家派對遊戲盒！內含誰是臥底、狼人殺、阿瓦隆、前奏猜歌、30秒默契大考驗、終極密碼、海龜湯、節奏拍手接龍、我從來沒有、表情包模仿大賽，支援 QR Code 開房與 iPhone 加入主畫面離線暢玩！" />
+  <title>派對遊戲盒｜11款全家聚會遊戲 App（含誰是臥底・Emoji猜謎・狼人殺・阿瓦隆）</title>
+  <meta name="description" content="可愛搞笑 11 合 1 全家派對遊戲盒！內含誰是臥底、Emoji猜謎、狼人殺、阿瓦隆、前奏猜歌、30秒默契大考驗、終極密碼、海龜湯、節奏拍手接龍、我從來沒有、表情包模仿大賽，支援 QR Code 開房與 iPhone 加入主畫面離線暢玩！" />
 
   <!-- iOS Safari PWA / 加入主畫面做成 App 核心設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -43,7 +43,7 @@
         <img src="./icons/icon-192.png" alt="派對遊戲盒圖示" class="brand-icon" />
         <div class="brand-text">
           <span class="brand-title">派對遊戲盒</span>
-          <span class="brand-sub" id="topbar-subtitle">10 合 1 歡樂聚會</span>
+          <span class="brand-sub" id="topbar-subtitle">11 合 1 歡樂聚會</span>
         </div>
       </button>
 
@@ -87,15 +87,15 @@
 
           <h1 class="hero-title">今晚玩什麼派對遊戲？</h1>
           <p class="hero-desc">
-            10 款全家＆好友必玩經典桌遊一次擁有！每款皆附 <strong>圖卡＋人聲解說</strong>、<strong>人數選擇</strong>、<strong>主持人開房 QR Code／代碼加入</strong> 與 <strong>超嗨配樂倒數計時</strong>！
+            11 款全家＆好友必玩經典桌遊一次擁有！每款皆附 <strong>圖卡＋人聲解說</strong>、<strong>人數選擇</strong>、<strong>主揪開房 QR Code／代碼加入</strong> 與 <strong>超嗨配樂倒數計時</strong>！
           </p>
 
-          <!-- 通用快速加入房間條（支援全 10 款遊戲房號！） -->
+          <!-- 通用快速加入房間條（支援全 11 款遊戲房號！） -->
           <form class="home-join-bar" id="form-home-join">
             <input
               type="text"
               id="input-home-room"
-              placeholder="🔑 輸入主持人給的房間代碼（如 UC-61Y-C1S、WW-…、AV-…）"
+              placeholder="🔑 輸入房間代碼（如 UC-…、EM-…、WW-…、AV-…）"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
@@ -104,9 +104,9 @@
           </form>
         </div>
 
-        <!-- 10 款遊戲卡片總入口（手機 1-2 欄、平板/Duo 2-3 欄、筆電 4 欄） -->
+        <!-- 11 款遊戲卡片總入口（手機 1-2 欄、平板/Duo 2-3 欄、筆電 4 欄） -->
         <div class="section-heading-row">
-          <h2>🎮 選擇要開玩的派對遊戲（10 款全收錄）</h2>
+          <h2>🎮 選擇要開玩的派對遊戲（11 款全收錄）</h2>
           <span class="badge-pill" id="home-theme-chip">🎨 可愛派對</span>
         </div>
         <div class="games-launcher-grid" id="games-launcher-grid"></div>
@@ -1519,6 +1519,115 @@
               <button type="button" class="btn btn-outline btn-block" id="btn-av-reveal-all" style="margin-top: 10px;">
                 🎭 揭曉全體身分大覆盤
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           GAME 11: 🧩 Emoji 猜謎（越快分越高 + 無限重猜 + 匿名錯答 Top 3 + 諧音梗🍬🐺）
+      ================================================================= -->
+      <section class="view" id="view-emoji" aria-label="Emoji 猜謎">
+        <div class="view-header">
+          <button type="button" class="back-btn" data-go="view-home">← 遊戲大廳</button>
+          <h2 class="view-title">🧩 Emoji 猜謎</h2>
+          <div class="header-mini-btns">
+            <button type="button" class="chip-btn" data-guide="emoji">🎙️ 圖卡解說</button>
+            <button type="button" class="chip-btn" data-rule="emoji">📖 規則</button>
+          </div>
+        </div>
+
+        <div class="game-room-bar" id="emoji-room-bar"></div>
+
+        <!-- 電腦主持／真人主持切換 -->
+        <div class="segmented segmented-lg" id="emoji-host-tabs">
+          <button type="button" class="active" data-ehost="hostless">🤖 電腦主持（主揪一起猜・自動判分）</button>
+          <button type="button" data-ehost="host">👑 真人主持（偷看謎底帶氣氛）</button>
+        </div>
+
+        <div class="responsive-2col">
+          <!-- 左欄：Emoji 題目舞台 ＋ 無限重猜輸入 ＋ 兩段揭曉（先看匿名錯答 Top 3，再翻正解！） -->
+          <div class="panel">
+            <div class="music-round-top">
+              <span class="badge-pill" id="emoji-cat-badge">😂 爆笑諧音</span>
+              <span class="badge-pill" id="emoji-round-badge">第 1 / 48 題</span>
+              <button type="button" class="chip-btn" id="btn-emoji-hint">💡 看線索提示</button>
+            </div>
+
+            <!-- 速答倒數與即時得分條 -->
+            <div class="emoji-speed-bar">
+              <span id="emoji-timer-text">⏱️ 剩餘 45 秒</span>
+              <span id="emoji-points-badge" style="color:var(--primary);">⚡ 現在猜對可得 ＋5 分！</span>
+            </div>
+
+            <div class="emoji-stage-box">
+              <div class="emoji-big-display" id="emoji-big-display">🍬🐺</div>
+              <small id="emoji-stage-sub">想自己猜或大家一起猜？直接打字送出，猜錯可以一直重猜不怕丟臉！</small>
+            </div>
+
+            <!-- 真人主持專屬防偷看謎底卡 -->
+            <div class="host-secret-card hidden" id="emoji-host-secret-card">
+              <div class="panel-header" style="margin-bottom:6px;">
+                <strong>👑 真人主持謎底卡</strong>
+                <button type="button" class="chip-btn" id="btn-emoji-host-peek">👁️ 顯示／隱藏謎底</button>
+              </div>
+              <div class="host-secret-body" id="emoji-host-secret-body">🔒 已隱藏謎底（主持人點擊偷看）</div>
+            </div>
+
+            <!-- 提示盒 -->
+            <div class="music-info-box hidden" id="emoji-hint-box" style="margin-bottom: 10px;"></div>
+
+            <!-- 無限次打字猜題表單（不扣分、匿名收集錯答案！） -->
+            <form class="music-guess-form" id="form-emoji-guess">
+              <input type="text" id="input-emoji-guess" class="action-input" placeholder="⌨️ 輸入答案（猜錯可一直再猜，絕不秀是誰猜錯！）" autocomplete="off" />
+              <button type="submit" class="btn btn-primary">送出猜猜 🎯</button>
+            </form>
+            <div class="music-guess-feedback" id="emoji-guess-feedback">💡 越快猜對分數越高！猜錯會匿名記進「最夯錯答 Top 3」笑翻全場！</div>
+
+            <!-- 階段一：匿名錯答 Top 3 頒獎台（只秀答案與人數，絕不秀是誰！） -->
+            <div class="wrong-top3-card hidden" id="emoji-wrong-top3-card">
+              <h4>😂 全場最多人猜的錯答案 TOP 3（匿名保護不公開是誰！）</h4>
+              <div class="wrong-top3-list" id="emoji-wrong-top3-list"></div>
+              <button type="button" class="btn btn-primary btn-block" id="btn-emoji-reveal-after-laugh" style="margin-top: 10px;">
+                🎉 笑完了！現在翻開正解與解說！
+              </button>
+            </div>
+
+            <!-- 階段二：翻開正解與趣味解說 -->
+            <div class="emoji-reveal-card hidden" id="emoji-reveal-card">
+              <span class="badge-pill">✨ 正解大公開</span>
+              <div class="emoji-reveal-answer" id="emoji-reveal-answer">螳螂</div>
+              <p class="emoji-reveal-explain" id="emoji-reveal-explain">「糖＋狼」＝糖狼 → 唸快一點就是「螳螂」啦！</p>
+            </div>
+
+            <div class="mode-btn-row" style="margin-top: 12px;">
+              <button type="button" class="btn btn-warning-solid" id="btn-emoji-show-top3">😂 先公布錯答 Top 3</button>
+              <button type="button" class="btn btn-primary" id="btn-emoji-next">下一題 ⏭️</button>
+            </div>
+          </div>
+
+          <!-- 右欄：分類題庫切換 ＋ 1～16 人計分板（支援 1 人自己猜 Emoji！） ＋ 自訂出題 -->
+          <div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>🗂️ 題目分類篩選</h3>
+                <button type="button" class="chip-btn accent-chip" id="btn-emoji-add-custom">✨ 自訂一題</button>
+              </div>
+              <div class="chip-wrap" id="emoji-cat-chips"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>🏆 參與人數與積分（1 人可獨享！）</h3>
+                <div class="mini-stepper">
+                  <button type="button" id="btn-emoji-p-minus">−</button>
+                  <span id="emoji-p-val">1</span>
+                  <button type="button" id="btn-emoji-p-plus">+</button>
+                </div>
+              </div>
+              <p class="hint-note" style="margin: 0 0 10px;">點選「目前答題者」後送出正解會自動幫他加速答分！（1 人獨享直接開猜免切換）</p>
+              <div class="scoreboard-grid" id="emoji-scoreboard"></div>
+              <button type="button" class="btn btn-outline btn-block" id="btn-emoji-reset-score" style="margin-top: 10px;">🔄 重置積分</button>
             </div>
           </div>
         </div>

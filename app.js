@@ -1119,6 +1119,7 @@ function enterGameById(gameId, { skipGuide = false } = {}) {
   const meta = PARTY_GAMES.find((g) => g.id === gameId);
   if (!meta) return;
   switchView(meta.viewId);
+  extraGamesController?.onEnterGame?.(gameId);
   if (!skipGuide) {
     openGameGuide(gameId, false);
   }

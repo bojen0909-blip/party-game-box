@@ -31,7 +31,9 @@ import {
   buildWerewolfDeck,
   AVALON_ROLES,
   AVALON_BOARD_CONFIG,
-  buildAvalonDeck
+  buildAvalonDeck,
+  EMOJI_RIDDLE_CATS,
+  EMOJI_RIDDLES
 } from './party-data.js';
 import { soundFX, voiceNarrator } from './sound.js';
 import {
@@ -101,7 +103,8 @@ export function initExtraGames(hostApi) {
     never: null,
     meme: null,
     werewolf: null,
-    avalon: null
+    avalon: null,
+    emoji: null
   };
 
   // 共用房間列渲染器（讓每款遊戲都能 1 鍵建立房間取得 QR Code／代碼，或同步切換局數！）
@@ -544,10 +547,35 @@ export function initExtraGames(hostApi) {
     }
   }
 
+  function setBlindMediaSession(song = null, revealed = false) {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    try {
+      if (revealed && song) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: song.title,
+          artist: song.artist,
+          album: '派對遊戲盒｜前奏猜歌',
+          artwork: song.artwork ? [{ src: song.artwork, sizes: '300x300', type: 'image/jpeg' }] : []
+        });
+      } else {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: '🎧 神秘猜歌題目（猜出前保密！）',
+          artist: '派對遊戲盒',
+          album: '猜猜這是哪一首歌？'
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   function revealCurrentSongAnswer(customHeader = '') {
     stopMusicPlayback();
     const s = currentSong();
     if (!s) return;
+    musicState.solvedCurrent = true;
+    setBlindMediaSession(s, true);
+    $('music-era-badge').textContent = s.eraLabel || (s.era === 'classic' ? '📻 華語經典老歌' : '🔥 抖音／流行新歌');
 
     // 呈現精美專輯封面與真相舞台（無 YouTube 版權內嵌錯誤！）
     const mount = $('yt-player-mount');
@@ -593,14 +621,22 @@ export function initExtraGames(hostApi) {
     musicState.lastPlayedStepIdx = 0;
     musicState.solvedCurrent = false;
     musicState.hostSecretVisible = false;
+    setBlindMediaSession(null, false);
 
-    $('music-era-badge').textContent = song.eraLabel || (song.era === 'classic' ? '📻 華語經典老歌' : '🔥 抖音／流行新歌');
+    // 徹底清除上一首舞台與解答資訊，確保猜出前零歌曲資訊外洩！
+    const mount = $('yt-player-mount');
+    if (mount && song.previewUrl) mount.innerHTML = '';
+
+    $('music-era-badge').textContent = '🔒 神秘曲目（猜出後揭曉）';
     $('music-round-num').textContent = `第 ${musicState.index + 1} / ${musicState.deck.length} 首`;
     $('yt-curtain').classList.remove('revealed');
     $('yt-curtain-status').textContent = '🎧 零廣告高音質盲聽就緒！按下方從 3 秒越播越長';
     $('yt-countdown-pill').textContent = '3.0 秒';
+    $('music-hint-box').innerHTML = '';
     $('music-hint-box').classList.add('hidden');
+    $('music-lyric-box').innerHTML = '';
     $('music-lyric-box').classList.add('hidden');
+    $('music-answer-box').innerHTML = '';
     $('music-answer-box').classList.add('hidden');
 
     const guessInp = $('input-music-guess');
@@ -719,6 +755,7 @@ export function initExtraGames(hostApi) {
           audio.src = song.previewUrl;
           audio.load();
         }
+        setBlindMediaSession(song, isFullRevealPlay || musicState.solvedCurrent);
         const beginPlay = () => {
           try {
             audio.currentTime = safeStart;
@@ -1131,7 +1168,7 @@ export function initExtraGames(hostApi) {
         const nextSec = CLIP_STEPS[Math.min(musicState.clipStepIdx, CLIP_STEPS.length - 1)];
         const nextHint = nextSec === Infinity ? '♾️ 無上限播到猜出' : `▶ 延長播 ${nextSec} 秒`;
         fb.className = 'music-guess-feedback wrong';
-        fb.textContent = `❌ 「${guess}」還沒猜中喔！提示：歌名共 ${Array.from(song.title).length} 個字，快按「${nextHint}」繼續聽！`;
+        fb.textContent = `❌ 「${guess}」還沒猜中喔！快按「${nextHint}」繼續聽（真的猜不出可點「💡 看線索」）！`;
         inp.select();
       }
     });
@@ -1163,7 +1200,26 @@ export function initExtraGames(hostApi) {
     });
 
     $('btn-music-add-song').addEventListener('click', () => { soundFX.click(); openAddSongModal(); });
-    $('btn-music-manage-songs').addEventListener('click', () => { soundFX.click(); openManageSongsModal(); });
+    $('btn-music-manage-songs').addEventListener('click', () => {
+      soundFX.click();
+      if (!musicState.solvedCurrent && musicState.judgeMode === 'hostless') {
+        openActionModal(
+          '🔒 防劇透提醒',
+          `<div class="action-center">
+            <div class="action-big-emoji">🙈</div>
+            <p>目前本題還沒猜出來喔！打開全部歌單列表可能會看到歌名劇透，確定要查看嗎？</p>
+            <div class="action-btn-stack">
+              <button type="button" class="btn btn-primary" id="btn-cancel-open-list">先不要，繼續盲聽猜歌！</button>
+              <button type="button" class="btn btn-outline" id="btn-confirm-open-list">我只是要管理歌單，確定開啟</button>
+            </div>
+          </div>`
+        );
+        $('btn-cancel-open-list').addEventListener('click', closeActionModal);
+        $('btn-confirm-open-list').addEventListener('click', () => { closeActionModal(); openManageSongsModal(); });
+        return;
+      }
+      openManageSongsModal();
+    });
 
     $('btn-play-grow').addEventListener('click', () => playGrowingClip(false, false));
     $('btn-play-chorus-3s').addEventListener('click', () => playGrowingClip(true, false));
@@ -3122,7 +3178,380 @@ export function initExtraGames(hostApi) {
     $('btn-av-reveal-all').addEventListener('click', () => { soundFX.flip(); openAvalonRevealModal(); });
   }
 
-  // 啟動所有 9 款加碼遊戲事件監聽
+  /* ==========================================================================
+   * GAME 11: 🧩 Emoji 猜謎（速答計分 ＋ 無限重猜 ＋ 匿名錯答 Top 3 ＋ 諧音梗🍬🐺）
+   * ========================================================================== */
+  const emojiState = {
+    hostMode: 'hostless', // hostless (電腦主持自動判分) | host (真人主持偷看謎底)
+    hostPeeked: false,
+    catId: 'all',
+    customRiddles: [],
+    deck: [],
+    idx: 0,
+    players: [{ name: '🙋 我（自己猜）', score: 0 }],
+    activePlayerIdx: 0,
+    secondsLeft: 45,
+    timerId: null,
+    solvedByCurrentRound: false,
+    wrongCounts: new Map(), // 匿名計數：只存 { 錯答字串 => 人數 }，絕不存是誰猜的！
+    top3Shown: false,
+    answerRevealed: false
+  };
+
+  function stopEmojiTimer() {
+    if (emojiState.timerId) {
+      clearInterval(emojiState.timerId);
+      emojiState.timerId = null;
+    }
+  }
+
+  function getEmojiSpeedPoints() {
+    const elapsed = 45 - emojiState.secondsLeft;
+    if (elapsed <= 10) return 5;
+    if (elapsed <= 20) return 4;
+    if (elapsed <= 30) return 3;
+    if (emojiState.secondsLeft > 0) return 2;
+    return 1;
+  }
+
+  function normalizeEmojiGuess(str) {
+    return normalizeSongGuess(str);
+  }
+
+  function buildEmojiDeck(seedOverride = null) {
+    const all = [...emojiState.customRiddles, ...EMOJI_RIDDLES];
+    const filtered = emojiState.catId === 'all' ? all : all.filter((r) => r.cat === emojiState.catId || r.isCustom);
+    const base = filtered.length ? filtered : all;
+
+    if (seedOverride !== null) {
+      emojiState.deck = seededShuffle(base, seedOverride, 77);
+    } else {
+      // 保留經典第一題 🍬🐺 螳螂在開頭讓大家第一次打開就爆笑，其餘隨機洗牌！
+      const iconic = base.find((r) => r.id === 'e_p1');
+      const rest = base.filter((r) => r.id !== 'e_p1').sort(() => Math.random() - 0.5);
+      emojiState.deck = iconic ? [iconic, ...rest] : rest;
+    }
+    emojiState.idx = 0;
+    loadEmojiQuestion();
+  }
+
+  function currentEmojiRiddle() {
+    if (!emojiState.deck.length) buildEmojiDeck();
+    return emojiState.deck[emojiState.idx % emojiState.deck.length];
+  }
+
+  function startEmojiQuestionTimer() {
+    stopEmojiTimer();
+    emojiState.secondsLeft = 45;
+    updateEmojiSpeedBar();
+    emojiState.timerId = setInterval(() => {
+      if (emojiState.answerRevealed) {
+        stopEmojiTimer();
+        return;
+      }
+      emojiState.secondsLeft = Math.max(0, emojiState.secondsLeft - 1);
+      updateEmojiSpeedBar();
+      if (emojiState.secondsLeft <= 5 && emojiState.secondsLeft > 0) {
+        soundFX.countdownPulse(emojiState.secondsLeft);
+      } else if (emojiState.secondsLeft === 0) {
+        stopEmojiTimer();
+        soundFX.timeUp();
+        showToast('⏱️ 45 秒到！快按「😂 先公布錯答 Top 3」笑完再翻正解！');
+      }
+    }, 1000);
+  }
+
+  function updateEmojiSpeedBar() {
+    const pts = getEmojiSpeedPoints();
+    $('emoji-timer-text').textContent = emojiState.secondsLeft > 0 ? `⏱️ 剩餘 ${emojiState.secondsLeft} 秒` : '⏱️ 時間到（仍可繼續猜！）';
+    $('emoji-points-badge').textContent = `⚡ 現在猜對可得 ＋${pts} 分！`;
+  }
+
+  function renderEmojiScoreboard() {
+    $('emoji-p-val').textContent = String(emojiState.players.length);
+    if (emojiState.activePlayerIdx >= emojiState.players.length) emojiState.activePlayerIdx = 0;
+    const grid = $('emoji-scoreboard');
+    grid.innerHTML = emojiState.players
+      .map(
+        (p, i) => `
+      <div class="score-team-card" style="${i === emojiState.activePlayerIdx ? 'border-color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary);' : ''}">
+        <input type="text" value="${escapeHtml(p.name)}" data-epname="${i}" maxlength="12" aria-label="玩家名稱"/>
+        <div class="score-team-bottom">
+          <span class="score-val">${p.score} 分</span>
+          <button type="button" class="chip-btn ${i === emojiState.activePlayerIdx ? 'accent-chip' : ''}" data-eppick="${i}">
+            ${i === emojiState.activePlayerIdx ? '🎯 答題中' : '換他答'}
+          </button>
+        </div>
+      </div>`
+      )
+      .join('');
+    grid.querySelectorAll('[data-epname]').forEach((inp) => {
+      inp.addEventListener('input', () => { emojiState.players[Number(inp.dataset.epname)].name = inp.value; });
+    });
+    grid.querySelectorAll('[data-eppick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        emojiState.activePlayerIdx = Number(btn.dataset.eppick);
+        renderEmojiScoreboard();
+      });
+    });
+  }
+
+  function renderEmojiHostCard() {
+    const isHost = emojiState.hostMode === 'host';
+    $('emoji-host-tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.ehost === emojiState.hostMode));
+    $('emoji-host-secret-card').classList.toggle('hidden', !isHost);
+    if (isHost) {
+      const r = currentEmojiRiddle();
+      $('emoji-host-secret-body').innerHTML = emojiState.hostPeeked
+        ? `✨ 正解：<strong>${escapeHtml(r.answer)}</strong><br/><small>${escapeHtml(r.explain)}</small>`
+        : '🔒 已隱藏謎底（真人主持人點右上角偷看）';
+    }
+  }
+
+  function renderEmojiWrongTop3() {
+    const r = currentEmojiRiddle();
+    // 優先取現場大家真實猜的匿名錯答（只記文字與人數，絕不記是誰！）
+    const entries = Array.from(emojiState.wrongCounts.entries()).map(([text, count]) => ({ text, count, real: true }));
+    entries.sort((a, b) => b.count - a.count);
+
+    // 若現場錯答少於 3 個（例如單人玩或大家太聰明），補入該題常見爆笑腦洞讓 Top 3 更有梗！
+    const usedSet = new Set(entries.map((e) => e.text));
+    const fallbackCounts = [3, 2, 1];
+    let fbIdx = 0;
+    for (const fw of r.funnyWrongs || []) {
+      if (entries.length >= 3) break;
+      if (!usedSet.has(fw)) {
+        entries.push({ text: fw, count: fallbackCounts[fbIdx++] || 1, real: false });
+        usedSet.add(fw);
+      }
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    $('emoji-wrong-top3-list').innerHTML = entries
+      .slice(0, 3)
+      .map(
+        (item, idx) => `
+      <div class="wrong-top3-row">
+        <span>${medals[idx]} 「${escapeHtml(item.text)}」</span>
+        <span class="badge-pill">${item.real ? `${item.count} 人猜這個！` : `經典腦洞・${item.count} 票`}</span>
+      </div>`
+      )
+      .join('');
+    $('emoji-wrong-top3-card').classList.remove('hidden');
+  }
+
+  function revealEmojiAnswer() {
+    stopEmojiTimer();
+    emojiState.answerRevealed = true;
+    const r = currentEmojiRiddle();
+    $('emoji-reveal-answer').textContent = r.answer;
+    $('emoji-reveal-explain').textContent = r.explain;
+    $('emoji-reveal-card').classList.remove('hidden');
+    soundFX.win();
+    triggerConfetti(75);
+  }
+
+  function loadEmojiQuestion() {
+    const r = currentEmojiRiddle();
+    if (!r) return;
+    emojiState.wrongCounts.clear();
+    emojiState.top3Shown = false;
+    emojiState.answerRevealed = false;
+    emojiState.solvedByCurrentRound = false;
+    emojiState.hostPeeked = false;
+
+    $('emoji-cat-badge').textContent = r.catLabel;
+    $('emoji-round-badge').textContent = `第 ${emojiState.idx + 1} / ${emojiState.deck.length} 題`;
+    $('emoji-big-display').textContent = r.emojis;
+    $('emoji-hint-box').classList.add('hidden');
+    $('emoji-wrong-top3-card').classList.add('hidden');
+    $('emoji-reveal-card').classList.add('hidden');
+    $('input-emoji-guess').value = '';
+    const fb = $('emoji-guess-feedback');
+    fb.className = 'music-guess-feedback';
+    fb.textContent = '💡 越快猜對分越高！猜錯不扣分、可無限次重猜，系統會匿名統計「最夯錯答 Top 3」！';
+
+    renderEmojiHostCard();
+    startEmojiQuestionTimer();
+  }
+
+  function setupEmojiGame() {
+    const catWrap = $('emoji-cat-chips');
+    const renderCatChips = () => {
+      catWrap.innerHTML = EMOJI_RIDDLE_CATS.map(
+        (c) => `<button type="button" class="age-chip ${c.id === emojiState.catId ? 'active' : ''}" data-ecat="${c.id}">${c.label}</button>`
+      ).join('');
+      catWrap.querySelectorAll('[data-ecat]').forEach((b) => {
+        b.addEventListener('click', () => {
+          soundFX.click();
+          emojiState.catId = b.dataset.ecat;
+          renderCatChips();
+          buildEmojiDeck(activeRooms.emoji ? activeRooms.emoji.seed : null);
+        });
+      });
+    };
+    renderCatChips();
+    renderEmojiScoreboard();
+    buildEmojiDeck();
+    stopEmojiTimer(); // 首頁初始化時不背景跑倒數，真正進入題目再開始或互動即跑
+
+    const refreshEmojiRoomBar = () =>
+      renderRoomBar('emoji', 'emoji-room-bar', {
+        getCreateOpts: () => ({
+          playerCount: Math.max(2, emojiState.players.length),
+          modeOpt: EMOJI_RIDDLE_CATS.findIndex((c) => c.id === emojiState.catId)
+        }),
+        onRoundChange: (room) => {
+          emojiState.idx = (room.round - 1) % Math.max(1, emojiState.deck.length);
+          loadEmojiQuestion();
+        }
+      });
+    refreshEmojiRoomBar();
+
+    $('emoji-host-tabs').querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFX.click();
+        emojiState.hostMode = btn.dataset.ehost;
+        emojiState.hostPeeked = false;
+        renderEmojiHostCard();
+      });
+    });
+
+    $('btn-emoji-host-peek').addEventListener('click', () => {
+      soundFX.flip();
+      emojiState.hostPeeked = !emojiState.hostPeeked;
+      renderEmojiHostCard();
+    });
+
+    $('btn-emoji-hint').addEventListener('click', () => {
+      soundFX.hint();
+      const r = currentEmojiRiddle();
+      const box = $('emoji-hint-box');
+      box.innerHTML = `<strong>💡 線索提示（${Array.from(r.answer).length} 個字）：</strong>${escapeHtml(r.hint)}`;
+      box.classList.remove('hidden');
+    });
+
+    $('form-emoji-guess').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('input-emoji-guess');
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const r = currentEmojiRiddle();
+      const normGuess = normalizeEmojiGuess(raw);
+      const validList = [r.answer, ...(r.aliases || [])].map(normalizeEmojiGuess);
+      const fb = $('emoji-guess-feedback');
+
+      if (validList.includes(normGuess)) {
+        const pts = getEmojiSpeedPoints();
+        const player = emojiState.players[emojiState.activePlayerIdx] || emojiState.players[0];
+        player.score += pts;
+        emojiState.solvedByCurrentRound = true;
+        renderEmojiScoreboard();
+        soundFX.win();
+        fb.className = 'music-guess-feedback ok';
+        fb.textContent = `🎉 太神啦！${player.name} 秒猜答對 ＋${pts} 分！快先按「😂 先公布錯答 Top 3」看看大家有多搞笑再翻正解！`;
+        inp.value = '';
+        // 自動先跳出「匿名最夯錯答 Top 3」，讓大家笑完再一鍵翻正解與解說！
+        emojiState.top3Shown = true;
+        renderEmojiWrongTop3();
+        stopEmojiTimer();
+      } else {
+        // 猜錯無限重猜，匿名紀錄錯答次數（絕對不記錄是誰猜的！）
+        emojiState.wrongCounts.set(raw, (emojiState.wrongCounts.get(raw) || 0) + 1);
+        soundFX.no();
+        fb.className = 'music-guess-feedback wrong';
+        fb.textContent = `😂 還沒猜中喔（已匿名收入搞笑錯答庫，放心繼續無限再猜！）`;
+        inp.value = '';
+        inp.focus();
+      }
+    });
+
+    $('btn-emoji-show-top3').addEventListener('click', () => {
+      soundFX.hint();
+      stopEmojiTimer();
+      emojiState.top3Shown = true;
+      renderEmojiWrongTop3();
+      showToast('😂 先笑完匿名錯答 Top 3，再點下方翻正解與解說！');
+    });
+
+    $('btn-emoji-reveal-after-laugh').addEventListener('click', () => {
+      revealEmojiAnswer();
+    });
+
+    $('btn-emoji-next').addEventListener('click', () => {
+      soundFX.click();
+      emojiState.idx = (emojiState.idx + 1) % emojiState.deck.length;
+      if (activeRooms.emoji) {
+        activeRooms.emoji.round = emojiState.idx + 1;
+        refreshEmojiRoomBar();
+      }
+      loadEmojiQuestion();
+    });
+
+    $('btn-emoji-p-minus').addEventListener('click', () => {
+      if (emojiState.players.length <= 1) return;
+      soundFX.click();
+      emojiState.players.pop();
+      renderEmojiScoreboard();
+    });
+    $('btn-emoji-p-plus').addEventListener('click', () => {
+      if (emojiState.players.length >= 16) return;
+      soundFX.click();
+      const idx = emojiState.players.length + 1;
+      if (emojiState.players.length === 1 && emojiState.players[0].name === '🙋 我（自己猜）') {
+        emojiState.players[0].name = '1 號玩家';
+      }
+      emojiState.players.push({ name: `${idx} 號玩家`, score: 0 });
+      renderEmojiScoreboard();
+    });
+    $('btn-emoji-reset-score').addEventListener('click', () => {
+      soundFX.click();
+      emojiState.players.forEach((p) => { p.score = 0; });
+      renderEmojiScoreboard();
+      showToast('已重置積分！');
+    });
+
+    $('btn-emoji-add-custom').addEventListener('click', () => {
+      soundFX.click();
+      openActionModal(
+        '✨ 自訂一題 Emoji 猜謎考大家',
+        `
+        <form class="action-form-stack" id="form-add-emoji">
+          <label>輸入 2～5 個表情符號（Emoji）
+            <input type="text" class="action-input" id="em-in-emojis" placeholder="例如：🍦🐱" maxlength="16" required />
+          </label>
+          <label>正確答案
+            <input type="text" class="action-input" id="em-in-answer" placeholder="例如：冰淇淋貓／諧音謎底" maxlength="20" required />
+          </label>
+          <label>爆笑解說（翻牌時顯示）
+            <input type="text" class="action-input" id="em-in-explain" placeholder="解釋一下這個超鬧的梗！" maxlength="60" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">加入並立刻出這題！</button>
+        </form>`
+      );
+      $('form-add-emoji').addEventListener('submit', (e) => {
+        e.preventDefault();
+        emojiState.customRiddles.unshift({
+          id: 'ce_' + Date.now(),
+          isCustom: true,
+          cat: 'pun',
+          catLabel: '✨ 玩家自創題',
+          emojis: $('em-in-emojis').value.trim(),
+          answer: $('em-in-answer').value.trim(),
+          aliases: [$('em-in-answer').value.trim()],
+          hint: '這是現場玩家剛發明的腦洞題！',
+          explain: $('em-in-explain').value.trim(),
+          funnyWrongs: ['完全猜不到', '太難了吧', '腦洞好大']
+        });
+        closeActionModal();
+        buildEmojiDeck();
+        showToast('✨ 自訂 Emoji 題已上線！');
+      });
+    });
+  }
+
+  // 啟動所有 10 款加碼遊戲事件監聽（連同誰是臥底共 11 款！）
   setupMusicGame();
   setupSyncGame();
   setupBombGame();
@@ -3132,6 +3561,7 @@ export function initExtraGames(hostApi) {
   setupMemeGame();
   setupWerewolfGame();
   setupAvalonGame();
+  setupEmojiGame();
 
   // 對外暴露：當從首頁或網址 `?room=...` 加入某款遊戲的房間時调用，以及切換視圖時的清理
   return {
@@ -3140,9 +3570,16 @@ export function initExtraGames(hostApi) {
       stopSyncTimer();
       stopRhythmMetronome();
       stopMemeTimer();
+      stopEmojiTimer();
       wwState.autoSeqCancelled = true;
       avState.autoSeqCancelled = true;
       voiceNarrator.stop();
+    },
+
+    onEnterGame(gameId) {
+      if (gameId === 'emoji' && !emojiState.answerRevealed && !emojiState.top3Shown) {
+        startEmojiQuestionTimer();
+      }
     },
 
     joinPartyRoom(decoded, initialRound = 1) {
@@ -3252,6 +3689,19 @@ export function initExtraGames(hostApi) {
         renderRoomBar('avalon', 'av-room-bar', {
           getCreateOpts: () => ({ playerCount: avState.playerCount, modeOpt: decoded.modeOpt }),
           onRoundChange: (r) => { avState.round = r.round; dealAvalon(r.seed, r.round); }
+        });
+      } else if (g === 'emoji') {
+        const cat = EMOJI_RIDDLE_CATS[decoded.modeOpt] || EMOJI_RIDDLE_CATS[0];
+        emojiState.catId = cat.id;
+        buildEmojiDeck(decoded.seed);
+        emojiState.idx = (activeRooms.emoji.round - 1) % Math.max(1, emojiState.deck.length);
+        loadEmojiQuestion();
+        renderRoomBar('emoji', 'emoji-room-bar', {
+          getCreateOpts: () => ({ playerCount: Math.max(2, emojiState.players.length), modeOpt: decoded.modeOpt }),
+          onRoundChange: (r) => {
+            emojiState.idx = (r.round - 1) % Math.max(1, emojiState.deck.length);
+            loadEmojiQuestion();
+          }
         });
       }
     }

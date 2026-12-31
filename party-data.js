@@ -1492,3 +1492,456 @@ export function buildAvalonDeck(playerCount, { usePercivalMorgana = true, useMor
   return [...goodRoles, ...evilRoles];
 }
 
+/* ============================================================================
+ * 10. 🧩 Emoji 猜謎（48 題：諧音梗含🍬🐺螳螂 / 台灣美食 / 經典電影 / 成語動腦）
+ * ============================================================================ */
+export const EMOJI_RIDDLE_CATS = [
+  { id: 'all', label: '🎲 綜合全開' },
+  { id: 'pun', label: '😂 爆笑諧音' },
+  { id: 'food', label: '🧋 台灣美食' },
+  { id: 'movie', label: '🎬 電影動畫' },
+  { id: 'idiom', label: '📚 成語動腦' }
+];
+
+export const EMOJI_RIDDLES = [
+  // --- 😂 台灣諧音梗（12 題，第一題就是經典 🍬🐺 螳螂！） ---
+  {
+    id: 'e_p1', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍬🐺',
+    answer: '螳螂',
+    aliases: ['螳螂'],
+    hint: '是一種昆蟲，把兩個表情名字唸快一點！',
+    explain: '「糖＋狼」＝糖狼 → 唸快一點就是「螳螂」啦！🤣',
+    funnyWrongs: ['糖狼', '甜狼', '吃糖的狗']
+  },
+  {
+    id: 'e_p2', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🦆🍐⛰️',
+    answer: '壓力山大',
+    aliases: ['壓力山大', '鴨梨山大'],
+    hint: '上班族與學生常喊的 4 字心情寫照！',
+    explain: '「鴨＋梨＋山」＝鴨梨山大 → 諧音「壓力山大」！',
+    funnyWrongs: ['鴨梨山', '烤鴨水果山', '鴨子爬山']
+  },
+  {
+    id: 'e_p3', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🐔🍯',
+    answer: '機密',
+    aliases: ['機密', '絕密'],
+    hint: '特務最常保管的 2 字重要文件！',
+    explain: '「雞＋蜜」＝雞蜜 → 諧音「機密」！',
+    funnyWrongs: ['蜂蜜烤雞', '蜜汁雞腿', '甜雞']
+  },
+  {
+    id: 'e_p4', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🧅💡',
+    answer: '聰明',
+    aliases: ['聰明'],
+    hint: '誇獎別人腦袋很靈光的 2 字形容詞！',
+    explain: '「蔥＋明（燈泡發亮）」＝蔥明 → 諧音「聰明」！',
+    funnyWrongs: ['蔥燈', '洋蔥發光', '大蒜靈感']
+  },
+  {
+    id: 'e_p5', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍌💧',
+    answer: '膠水',
+    aliases: ['膠水'],
+    hint: '文具盒裡黏東西必備的 2 字用品！',
+    explain: '「蕉＋水」＝蕉水 → 諧音「膠水」！',
+    funnyWrongs: ['香蕉汁', '香蕉流汗', '水果水']
+  },
+  {
+    id: 'e_p6', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍑🏃',
+    answer: '逃跑',
+    aliases: ['逃跑'],
+    hint: '遇到危險時雙腳立刻做的 2 字動作！',
+    explain: '「桃＋跑」＝桃跑 → 諧音「逃跑」！',
+    funnyWrongs: ['屁股在跑', '水蜜桃運動', '追桃子']
+  },
+  {
+    id: 'e_p7', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🥜❤️',
+    answer: '花心',
+    aliases: ['花心'],
+    hint: '形容談戀愛不專一的 2 字詞！',
+    explain: '「花生（花）＋心」＝花心！',
+    funnyWrongs: ['花生愛心', '愛吃花生', '堅果戀愛']
+  },
+  {
+    id: 'e_p8', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🧄👋',
+    answer: '算了吧',
+    aliases: ['算了吧', '算了', '蒜了吧'],
+    hint: '懶得計較時揮揮手說的 3 字口頭禪！',
+    explain: '「蒜＋掰（揮手）」＝蒜掰 → 諧音「算了吧」！',
+    funnyWrongs: ['大蒜再見', '蒜泥狠', '揮手洋蔥']
+  },
+  {
+    id: 'e_p9', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍓🧠',
+    answer: '沒頭腦',
+    aliases: ['沒頭腦', '沒腦', '沒腦袋'],
+    hint: '吐槽朋友忘東忘西常說的 3 字！',
+    explain: '「莓（沒）＋腦」＝莓腦 → 諧音「沒頭腦／沒腦」！',
+    funnyWrongs: ['草莓腦袋', '粉紅思維', '水果很聰明']
+  },
+  {
+    id: 'e_p10', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍊🏆',
+    answer: '成功',
+    aliases: ['成功'],
+    hint: '努力之後最想達成的 2 字結果！',
+    explain: '「橙＋功（獎盃戰功）」＝橙功 → 諧音「成功」！',
+    funnyWrongs: ['橘子冠軍', '柳丁第一名', '水果獎盃']
+  },
+  {
+    id: 'e_p11', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🍐👋',
+    answer: '離別',
+    aliases: ['離別', '離開'],
+    hint: '朋友要分開道別的 2 字詞！',
+    explain: '「梨＋揮手道別」＝梨別 → 諧音「離別」！',
+    funnyWrongs: ['梨子掰掰', '買水果回家', '蘋果再見']
+  },
+  {
+    id: 'e_p12', cat: 'pun', catLabel: '😂 爆笑諧音',
+    emojis: '🐝🔥',
+    answer: '烽火',
+    aliases: ['烽火'],
+    hint: '古代邊境燃起通報戰事的 2 字信號！',
+    explain: '「蜂＋火」＝蜂火 → 諧音「烽火」！',
+    funnyWrongs: ['烤蜜蜂', '發火的蜜蜂', '火燒蜂窩']
+  },
+
+  // --- 🧋 台灣美食（12 題） ---
+  {
+    id: 'e_f1', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🧋⚫⚪',
+    answer: '珍珠奶茶',
+    aliases: ['珍珠奶茶', '珍奶', '波霸奶茶'],
+    hint: '台灣之光國民手搖飲（4 字）！',
+    explain: '手搖茶＋黑白 Q 彈粉圓＝台灣靈魂「珍珠奶茶」！',
+    funnyWrongs: ['黑白奶茶', '圍棋飲料', '泡泡茶']
+  },
+  {
+    id: 'e_f2', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🦨⬜🔥',
+    answer: '臭豆腐',
+    aliases: ['臭豆腐'],
+    hint: '越臭越香的台灣夜市神級小吃（3 字）！',
+    explain: '臭鼬（臭）＋白方塊（豆腐）＋大火酥炸＝「臭豆腐」！',
+    funnyWrongs: ['烤臭鼬', '臭磚塊', '放屁白方塊']
+  },
+  {
+    id: 'e_f3', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🦪🍳',
+    answer: '蚵仔煎',
+    aliases: ['蚵仔煎', '牡蠣煎'],
+    hint: '淋上粉紅甜辣醬的台灣夜市經典（3 字）！',
+    explain: '生蠔蚵仔＋平底鍋煎蛋＝「蚵仔煎」！',
+    funnyWrongs: ['生蠔荷包蛋', '海鮮炒蛋', '貝殼蛋']
+  },
+  {
+    id: 'e_f4', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🌭🤏🌭',
+    answer: '大腸包小腸',
+    aliases: ['大腸包小腸'],
+    hint: '糯米腸夾烤香腸的夜市名物（5 字）！',
+    explain: '大香腸包著小小香腸＝台灣經典「大腸包小腸」！',
+    funnyWrongs: ['雙層熱狗', '大小熱狗堡', '香腸兄弟']
+  },
+  {
+    id: 'e_f5', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🌞🍪',
+    answer: '太陽餅',
+    aliases: ['太陽餅'],
+    hint: '台中最有名、一咬掉滿地酥屑的伴手禮（3 字）！',
+    explain: '太陽＋餅乾＝台中名產「太陽餅」！',
+    funnyWrongs: ['陽光餅乾', '向日葵甜點', '熱熱餅乾']
+  },
+  {
+    id: 'e_f6', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🍍🍰',
+    answer: '鳳梨酥',
+    aliases: ['鳳梨酥'],
+    hint: '觀光客來台灣必掃貨的方塊伴手禮（3 字）！',
+    explain: '鳳梨＋糕點酥餅＝「鳳梨酥」！',
+    funnyWrongs: ['鳳梨蛋糕', '水果派', '熱帶甜點']
+  },
+  {
+    id: 'e_f7', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🐄🍜',
+    answer: '牛肉麵',
+    aliases: ['牛肉麵'],
+    hint: '分紅燒跟清燉的台灣國民麵食（3 字）！',
+    explain: '牛＋熱呼呼湯麵＝台灣必吃「牛肉麵」！',
+    funnyWrongs: ['牛奶拉麵', '乳牛泡麵', '牛雜湯']
+  },
+  {
+    id: 'e_f8', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🐷🍚',
+    answer: '滷肉飯',
+    aliases: ['滷肉飯', '肉燥飯'],
+    hint: '淋滿香噴噴肉汁的國民美食（3 字）！',
+    explain: '豬肉＋白飯＝每間台灣小吃店必賣的「滷肉飯」！',
+    funnyWrongs: ['豬排飯', '控肉飯', '培根飯']
+  },
+  {
+    id: 'e_f9', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🍠⚽',
+    answer: '地瓜球',
+    aliases: ['地瓜球', 'QQ蛋'],
+    hint: '夜市大鍋用力壓出來的空心點心（3 字）！',
+    explain: '地瓜＋圓滾滾的球＝「地瓜球」！',
+    funnyWrongs: ['地瓜踢足球', '番薯運動', '番薯圓']
+  },
+  {
+    id: 'e_f10', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🌶️🦆🩸',
+    answer: '麻辣鴨血',
+    aliases: ['麻辣鴨血', '鴨血'],
+    hint: '臭豆腐的好搭檔、吃火鍋必點（4 字）！',
+    explain: '辣椒（麻辣）＋鴨＋血＝「麻辣鴨血」！',
+    funnyWrongs: ['辣味烤鴨', '受傷的辣鴨', '胡椒鴨']
+  },
+  {
+    id: 'e_f11', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🐔🧂🌶️',
+    answer: '鹹酥雞',
+    aliases: ['鹹酥雞', '鹽酥雞'],
+    hint: '配上九層塔與蒜片的邪惡宵夜（3 字）！',
+    explain: '雞＋鹽巴＋胡椒辣椒＝「鹹酥雞」！',
+    funnyWrongs: ['辣味雞排', '胡椒烤雞', '三杯雞']
+  },
+  {
+    id: 'e_f12', cat: 'food', catLabel: '🧋 台灣美食',
+    emojis: '🥚🥞',
+    answer: '蛋餅',
+    aliases: ['蛋餅'],
+    hint: '台灣早餐店加起司、加玉米都超搭（2 字）！',
+    explain: '雞蛋＋煎餅＝台灣人最愛的早餐「蛋餅」！',
+    funnyWrongs: ['雞蛋鬆餅', '歐姆蛋', '蔥油餅']
+  },
+
+  // --- 🎬 經典電影與動畫（12 題） ---
+  {
+    id: 'e_m1', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🚢🧊💔',
+    answer: '鐵達尼號',
+    aliases: ['鐵達尼號', '泰坦尼克號'],
+    hint: '傑克與蘿絲在船頭張開雙臂的經典大片（4 字）！',
+    explain: '豪華郵輪撞冰山＋心碎愛情＝《鐵達尼號》！',
+    funnyWrongs: ['冰山輪船', '海上失戀', '破冰船']
+  },
+  {
+    id: 'e_m2', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🦁👑',
+    answer: '獅子王',
+    aliases: ['獅子王'],
+    hint: '辛巴在榮耀石被高高舉起的迪士尼經典（3 字）！',
+    explain: '獅子＋皇冠＝《獅子王》！',
+    funnyWrongs: ['森林國王', '動物皇帝', '萬獸之王']
+  },
+  {
+    id: 'e_m3', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🕷️🧑',
+    answer: '蜘蛛人',
+    aliases: ['蜘蛛人', '蜘蛛俠'],
+    hint: '能力越大責任越大的漫威英雄（3 字）！',
+    explain: '蜘蛛＋人＝《蜘蛛人》！',
+    funnyWrongs: ['昆蟲超人', '爬牆大叔', '養蜘蛛的人']
+  },
+  {
+    id: 'e_m4', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '❄️👸⛄',
+    answer: '冰雪奇緣',
+    aliases: ['冰雪奇緣'],
+    hint: '艾莎大唱 Let It Go 的超紅動畫（4 字）！',
+    explain: '雪花＋女王＋雪寶＝《冰雪奇緣》！',
+    funnyWrongs: ['白雪公主', '雪人女王', '冬天公主']
+  },
+  {
+    id: 'e_m5', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🦖🏞️',
+    answer: '侏羅紀公園',
+    aliases: ['侏羅紀公園', '侏羅紀世界'],
+    hint: '一堆復活恐龍追著遊客跑的經典系列（5 字）！',
+    explain: '暴龍＋公園＝《侏羅紀公園》！',
+    funnyWrongs: ['恐龍世界', '暴龍去郊遊', '動物園恐龍']
+  },
+  {
+    id: 'e_m6', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '⚡👓🧙',
+    answer: '哈利波特',
+    aliases: ['哈利波特'],
+    hint: '額頭有閃電疤痕、念霍格華茲魔法學校（4 字）！',
+    explain: '閃電＋眼鏡＋魔法師＝《哈利波特》！',
+    funnyWrongs: ['閃電巫師', '魔法阿公', '戴眼鏡法師']
+  },
+  {
+    id: 'e_m7', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🐼🥋',
+    answer: '功夫熊貓',
+    aliases: ['功夫熊貓'],
+    hint: '超愛吃麵跟包子的神龍大俠（4 字）！',
+    explain: '熊貓＋武術道服＝《功夫熊貓》！',
+    funnyWrongs: ['空手道熊貓', '熊貓打架', '柔道熊']
+  },
+  {
+    id: 'e_m8', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🎈🏠👴',
+    answer: '天外奇蹟',
+    aliases: ['天外奇蹟', '飛屋環遊記'],
+    hint: '把整棟房子綁上滿滿氣球飛上天空的感人動畫（4 字）！',
+    explain: '氣球＋房子＋老爺爺＝皮克斯經典《天外奇蹟》！',
+    funnyWrongs: ['氣球屋', '阿公飛上天', '移動城堡']
+  },
+  {
+    id: 'e_m9', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🚂👻🛁',
+    answer: '神隱少女',
+    aliases: ['神隱少女', '千與千尋'],
+    hint: '爸媽亂吃東西變成豬、湯屋與無臉男（4 字）！',
+    explain: '海上火車＋無臉男鬼魂＋油屋澡堂＝宮崎駿神作《神隱少女》！',
+    funnyWrongs: ['幽靈列車', '阿飄泡澡', '鬼滅無限列車']
+  },
+  {
+    id: 'e_m10', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🤖🧹🌱',
+    answer: '瓦力',
+    aliases: ['瓦力', '機器人總動員'],
+    hint: '獨自留在地球壓縮垃圾、保護小嫩芽的機器人（2 字）！',
+    explain: '機器人＋打掃＋小嫩芽＝皮克斯神作《瓦力》！',
+    funnyWrongs: ['掃地機器人', '園丁機器人', '環保超人']
+  },
+  {
+    id: 'e_m11', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🤡🎈',
+    answer: '牠',
+    aliases: ['牠', '小丑回魂'],
+    hint: '水溝裡拿著紅氣球的超恐怖電影（1 字）！',
+    explain: '恐怖小丑＋紅氣球＝史蒂芬金經典驚悚片《牠》！',
+    funnyWrongs: ['小丑', '馬戲團派對', '氣球小丑']
+  },
+  {
+    id: 'e_m12', cat: 'movie', catLabel: '🎬 電影動畫',
+    emojis: '🏎️💨👨‍👩‍👧',
+    answer: '玩命關頭',
+    aliases: ['玩命關頭', '速度與激情'],
+    hint: '唐老大一邊飆車一邊喊「Family！」（4 字）！',
+    explain: '極速賽車＋永遠把家人掛嘴邊＝《玩命關頭》！',
+    funnyWrongs: ['全家去飆車', '閃電麥坤', '爸爸開車超快']
+  },
+
+  // --- 📚 成語動腦題（12 題） ---
+  {
+    id: 'e_i1', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐍🦶',
+    answer: '畫蛇添足',
+    aliases: ['畫蛇添足'],
+    hint: '比喻多此一舉反弄巧成拙的 4 字成語！',
+    explain: '蛇本來沒有腳卻多加了腳＝「畫蛇添足」！',
+    funnyWrongs: ['蛇走路', '長腳的蛇', '蛇踢人']
+  },
+  {
+    id: 'e_i2', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐴🐴🐯🐯',
+    answer: '馬馬虎虎',
+    aliases: ['馬馬虎虎'],
+    hint: '形容做事草率敷衍、隨便過關的 4 字成語！',
+    explain: '兩匹馬＋兩隻老虎＝「馬馬虎虎」！',
+    funnyWrongs: ['龍馬精神', '虎頭蛇尾', '動物園']
+  },
+  {
+    id: 'e_i3', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐸🕳️🌌',
+    answer: '井底之蛙',
+    aliases: ['井底之蛙'],
+    hint: '比喻見識短淺的 4 字成語！',
+    explain: '青蛙待在深洞裡只看到頭頂一小片星空＝「井底之蛙」！',
+    funnyWrongs: ['青蛙看星星', '宇宙青蛙', '跳洞青蛙']
+  },
+  {
+    id: 'e_i4', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐔🗣️🦆🗣️',
+    answer: '雞同鴨講',
+    aliases: ['雞同鴨講'],
+    hint: '形容雙方完全無法溝通的 4 字成語！',
+    explain: '雞跟鴨各講各的誰也聽不懂＝「雞同鴨講」！',
+    funnyWrongs: ['雞犬不寧', '家禽聊天', '吵架的鳥']
+  },
+  {
+    id: 'e_i5', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🦊👑🐯',
+    answer: '狐假虎威',
+    aliases: ['狐假虎威'],
+    hint: '倚仗別人權勢欺壓人的 4 字成語！',
+    explain: '狐狸借老虎的威風當老大＝「狐假虎威」！',
+    funnyWrongs: ['老虎國王', '狐狸愛老虎', '森林大王']
+  },
+  {
+    id: 'e_i6', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🪨✌️🐦',
+    answer: '一石二鳥',
+    aliases: ['一石二鳥', '一舉兩得'],
+    hint: '做一件事同時得到兩個好處的 4 字成語！',
+    explain: '一顆石頭＋比二＋鳥＝「一石二鳥」！',
+    funnyWrongs: ['石頭打鳥', '勝利小鳥', '兩隻鳥']
+  },
+  {
+    id: 'e_i7', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🌳🐇💤',
+    answer: '守株待兔',
+    aliases: ['守株待兔'],
+    hint: '想不勞而獲、不知變通的 4 字成語！',
+    explain: '守在樹旁睡覺等兔子自己撞上來＝「守株待兔」！',
+    funnyWrongs: ['龜兔賽跑', '兔子睡著', '樹下乘涼']
+  },
+  {
+    id: 'e_i8', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '❄️🔥🪵',
+    answer: '雪中送炭',
+    aliases: ['雪中送炭'],
+    hint: '在別人最困難時伸出援手的 4 字成語！',
+    explain: '下雪天送來火與木炭取暖＝「雪中送炭」！',
+    funnyWrongs: ['冰火五重天', '雪地烤肉', '冬天露營']
+  },
+  {
+    id: 'e_i9', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐄🎻',
+    answer: '對牛彈琴',
+    aliases: ['對牛彈琴'],
+    hint: '跟不懂的人講深奧道理白費力氣（4 字成語）！',
+    explain: '對著牛拉琴演奏＝「對牛彈琴」！',
+    funnyWrongs: ['牛拉小提琴', '音樂牧場', '農場樂團']
+  },
+  {
+    id: 'e_i10', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '👀⚡❤️',
+    answer: '一見鍾情',
+    aliases: ['一見鍾情'],
+    hint: '第一次看到就瞬間愛上的 4 字成語！',
+    explain: '看一眼就來電愛上＝「一見鍾情」！',
+    funnyWrongs: ['觸電戀愛', '眼冒愛心', '電眼美女']
+  },
+  {
+    id: 'e_i11', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '🐔✈️🐶🦘',
+    answer: '雞飛狗跳',
+    aliases: ['雞飛狗跳'],
+    hint: '形容場面大亂、驚慌失措的 4 字成語！',
+    explain: '雞亂飛＋狗狂跳＝「雞飛狗跳」！',
+    funnyWrongs: ['雞犬升天', '寵物出國', '動物賽跑']
+  },
+  {
+    id: 'e_i12', cat: 'idiom', catLabel: '📚 成語動腦',
+    emojis: '💧🪨🕳️',
+    answer: '水滴石穿',
+    aliases: ['水滴石穿'],
+    hint: '只要持之以恆就能辦成的 4 字成語！',
+    explain: '水滴不斷落下把堅硬石頭滴穿一個洞＝「水滴石穿」！',
+    funnyWrongs: ['石頭流汗', '水落石出', '山洞積水']
+  }
+];
+

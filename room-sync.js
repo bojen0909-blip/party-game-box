@@ -143,10 +143,23 @@ export const PARTY_GAMES = [
     maxPlayers: 16,
     defaultPlayers: 5,
     summary: '20 款爆笑誇張表情包＋上傳手機相簿！限時 3 秒定格模仿，投票最像贏家晉升下輪關主！'
+  },
+  {
+    id: 'emoji',
+    prefix: 'EM',
+    viewId: 'view-emoji',
+    emoji: '🧩',
+    title: 'Emoji 猜謎',
+    badge: '諧音梗・匿名錯答Top3',
+    playersHint: '1～16 人',
+    minPlayers: 1,
+    maxPlayers: 16,
+    defaultPlayers: 4,
+    summary: '看表情符號打字猜電影、成語、台灣美食與 🍬🐺 爆笑諧音！揭曉前先公布匿名最夯錯答前三名！'
   }
 ];
 
-const NON_UC_GAMES = ['music', 'sync', 'bomb', 'turtle', 'rhythm', 'never', 'meme', 'werewolf', 'avalon'];
+const NON_UC_GAMES = ['music', 'sync', 'bomb', 'turtle', 'rhythm', 'never', 'meme', 'werewolf', 'avalon', 'emoji'];
 const PREFIX_TO_GAME = {
   UC: 'uc',
   MU: 'music',
@@ -157,7 +170,8 @@ const PREFIX_TO_GAME = {
   NH: 'never',
   MM: 'meme',
   WW: 'werewolf',
-  AV: 'avalon'
+  AV: 'avalon',
+  EM: 'emoji'
 };
 
 /**
@@ -385,5 +399,18 @@ export const ALL_GAME_RULES = {
       '【投票換關主】點擊最像或最好笑的玩家加 1 分，他將自動成為下一輪「👑 關主」！'
     ],
     tips: '📱 開房同步後，大家手機同時看到表情包並同步 3 秒定格，遠端視訊也能玩！'
+  },
+  emoji: {
+    title: '🧩 Emoji 猜謎｜詳細規則',
+    players: '1～16 人（支援 1 人自己動腦獨享，也支援多人開房 QR 掃碼同猜！）',
+    goal: '看螢幕上的幾個表情符號，用手機打字猜電影、成語、台灣美食或超爆笑諧音梗（如 🍬🐺＝螳螂），越快猜對分數越高！',
+    steps: [
+      '【看 Emoji 打字搶答】每題計時 45 秒！越快答對分數越高（10秒內 +5分、20秒內 +4分、30秒內 +3分、其他 +2分）。',
+      '【猜錯免丟臉、無限次重猜】猜錯完全不扣分，想試多少腦洞答案都可以！系統會匿名收集所有猜錯的答案與人數。',
+      '【高潮第一段：匿名錯答 Top 3！】揭曉正解前，先按「😂 先公布最夯錯答 Top 3」—— 只顯示大家猜最多的前三個搞笑答案和人數，絕不公開是誰猜的，保證全場笑翻！',
+      '【高潮第二段：翻開正解與解說】大家笑完之後，再按下「🎉 翻開正解與解說」，揭開超神腦洞（像 🍬🐺 糖狼就是螳螂啦！）。',
+      '【電腦主持／真人主持】預設「🤖 電腦主持」自動判分讓主揪也能一起猜；切「👑 真人主持」可偷看正解帶全場氣氛！'
+    ],
+    tips: '🍬🐺 秘訣：遇到諧音題千萬別想太認真，直接把每個 Emoji 的中文名字唸快一點就會瞬間開竅！'
   }
 };
