@@ -1981,16 +1981,23 @@ button {
 .tod-spinner-box { text-align: center; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-elevated); border: 2px dashed var(--border-strong); }
 .tod-victim-display { font-size: 1.25rem; margin-bottom: 12px; min-height: 36px; }
 
-/* 25. 🤪 諧音梗挑戰 (xyg.lol 粉彩雙格漫畫 + Wordle 綠橘紅方格) */
+/* 25. 🤪 諧音梗挑戰 (xyg.lol 潔淨粉藍＋手繪波浪藍框 AI 雙格插畫＋Wordle 綠橘紅方格) */
 .pun-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 @media (min-width: 600px) { .pun-cat-grid { grid-template-columns: repeat(3, 1fr); } }
 .pun-cat-card {
-  padding: 16px 12px; border-radius: var(--radius-lg); border: 2.5px solid #60a5fa;
+  padding: 14px 10px; border-radius: var(--radius-lg); border: 2.5px solid #60a5fa;
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px;
   color: #1e1b4b; transition: transform 0.15s;
 }
 .pun-cat-card:active { transform: scale(0.96); }
-.pun-cat-emoji { font-size: 2.1rem; }
+.pun-cat-thumb {
+  width: 78px; height: 78px; object-fit: contain; border-radius: 16px;
+  background: #f8faf0; border: 2px solid #60a5fa; padding: 3px; margin-bottom: 4px;
+}
+.pun-cat-thumb-plus {
+  width: 78px; height: 78px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 2rem; background: #ffffff; border: 2px dashed #a855f7; margin-bottom: 4px;
+}
 .pun-cat-card strong { font-size: 1.05rem; font-weight: 900; }
 .pun-cat-card small { font-size: 0.76rem; opacity: 0.8; }
 
@@ -2005,32 +2012,54 @@ button {
 .pun-level-cell.skipped { background: #fecdd3; border-color: #f43f5e; color: #881337; }
 .pun-level-cell.locked { opacity: 0.45; background: var(--surface-elevated); }
 
-.pun-play-panel { max-width: 560px; margin: 0 auto; }
-.pun-comic-card {
-  border-radius: 22px; overflow: hidden; border: 3px solid #60a5fa;
-  background: var(--pun-bg, #e0f2fe); color: #1e1b4b; margin: 10px 0 14px;
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.18);
+/* xyg.lol 經典淺藍底＋純白大卡片＋波浪天藍邊框雙格漫畫 */
+.xyg-stage-shell {
+  max-width: 480px; margin: 0 auto; padding: 14px; border-radius: 26px;
+  background: #d8ecf3; border: 2px solid #93c5fd; color: #1e1b4b;
+  box-shadow: var(--shadow);
 }
-.pun-panel { padding: 16px 14px; text-align: center; }
-.pun-speech-tag {
-  display: inline-block; padding: 5px 14px; border-radius: 999px;
-  background: #ffffff; border: 2px solid #60a5fa; font-size: 0.96rem; font-weight: 900; margin-bottom: 8px;
+.xyg-comic-board {
+  background: #ffffff; border-radius: 22px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  margin-bottom: 14px;
 }
-.pun-speech-tag.question-tag { border-color: #f97316; color: #c2410c; }
-.pun-comic-emoji { font-size: clamp(2.6rem, 11vw, 3.8rem); line-height: 1.2; letter-spacing: 0.08em; }
-.pun-custom-img { max-width: 100%; max-height: 150px; border-radius: 12px; display: block; margin: 0 auto; }
-.pun-panel-sub { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 800; opacity: 0.78; }
-.pun-divider {
-  background: #60a5fa; color: #ffffff; text-align: center; padding: 4px; font-size: 0.74rem; font-weight: 900;
+.xyg-wavy-frame {
+  background: #f8faf0;
+  border: 3.5px solid #4aa3f0;
+  border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
+  padding: 10px 12px 12px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
 }
+.xyg-art-box {
+  width: 100%; max-width: 220px; aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.xyg-art-img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.xyg-caption {
+  margin-top: 2px; font-size: clamp(1.38rem, 5.5vw, 1.82rem);
+  font-weight: 900; color: #0f172a; letter-spacing: 0.04em; line-height: 1.25;
+}
+.xyg-input-bar {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px;
+}
+.xyg-input-bar input {
+  background: #ffffff !important; color: #0f172a !important;
+  border-radius: 999px !important; border: 2px solid #93c5fd !important;
+  padding: 10px 16px !important; font-weight: 800;
+}
+.xyg-input-bar button { border-radius: 999px !important; padding-inline: 22px !important; }
 
 .pun-tiles-row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
 .pun-tile {
-  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
-  font-size: 1.35rem; font-weight: 900; border: 2.5px solid var(--border-strong);
+  width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+  font-size: 1.3rem; font-weight: 900; border: 2px solid #cbd5e1;
 }
 .pun-tiles-row.small .pun-tile { width: 40px; height: 40px; font-size: 1.1rem; }
-.pun-tile.blank { background: var(--surface-elevated); color: var(--text-muted); }
+.pun-tile.blank { background: #ffffff; color: #94a3b8; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
 .pun-tile.hint-tile { background: #fef08a; border-color: #eab308; color: #1e1b4b; }
 .pun-tile.correct { background: #22c55e; border-color: #15803d; color: #ffffff; }
 .pun-tile.present { background: #f97316; border-color: #c2410c; color: #ffffff; }

@@ -5,7 +5,7 @@
  * - 完整預快取 25 款遊戲與萬用工具箱，iPhone 加入主畫面離線照樣暢玩！
  */
 
-const CACHE_NAME = 'partybox-pwa-v4.0.1';
+const CACHE_NAME = 'partybox-pwa-v4.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
