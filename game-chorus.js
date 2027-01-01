@@ -296,7 +296,7 @@ function searchItunesJsonp(term, limit = 6) {
 }
 
 export function initChorusGame(hostApi) {
-  const { showToast, openQrModal, openActionModal, triggerConfetti } = hostApi;
+  const { showToast, openQrModal, openActionModal, closeActionModal, triggerConfetti } = hostApi;
 
   const state = {
     room: null,
@@ -329,8 +329,16 @@ export function initChorusGame(hostApi) {
     progressTimer: null,
     singTimer: null,
     recognition: null,
+    sessionLocalSongs: [],
+    modalTab: 'search', // search | manual | manage
+    manageQuery: '',
+    previewAudio: null,
+    previewPlayingUrl: '',
     searchResults: [],
-    searchLoading: false
+    searchLoading: false,
+    manualFileUrl: '',
+    manualFileName: '',
+    manualSaving: false
   };
 
   function ensureAudio() {
@@ -374,25 +382,99 @@ export function initChorusGame(hostApi) {
     soundFX.setVideoDucking(false);
   }
 
+  function stopModalPreview() {
+    if (state.previewAudio) {
+      try { state.previewAudio.pause(); } catch {}
+      state.previewAudio = null;
+    }
+    state.previewPlayingUrl = '';
+  }
+
+  function toggleModalPreview(url, startSec = 0) {
+    if (!url) {
+      showToast('這首歌目前沒有音檔可以試聽喔！');
+      return;
+    }
+    if (state.previewPlayingUrl === url) {
+      stopModalPreview();
+      return;
+    }
+    stopAudioOnly();
+    stopModalPreview();
+    soundFX.setVideoDucking(true);
+    const a = new Audio(url);
+    a.playsInline = true;
+    state.previewAudio = a;
+    state.previewPlayingUrl = url;
+    a.addEventListener('loadedmetadata', () => {
+      const safeStart = Math.max(0, Number(startSec) || 0);
+      if (safeStart > 0 && Number.isFinite(a.duration) && safeStart < a.duration - 1) {
+        try { a.currentTime = safeStart; } catch {}
+      }
+    });
+    a.addEventListener('ended', () => {
+      stopModalPreview();
+      soundFX.setVideoDucking(false);
+    });
+    a.play().catch(() => {
+      stopModalPreview();
+      soundFX.setVideoDucking(false);
+      showToast('無法試聽此音檔，請確認網路或音檔格式！');
+    });
+  }
+
   function stopAllActivities() {
     stopAudioOnly();
+    stopModalPreview();
     clearSingTimer();
     stopSpeech();
   }
 
   function getAllChorusSongs() {
-    const sharedCustom = loadCustomSongs().filter((s) => s.previewUrl && s.lyricAnswer);
+    const sharedCustom = loadCustomSongs()
+      .filter((s) => s.previewUrl)
+      .map((s) => ({
+        ...s,
+        startSec: Number(s.startSec) || 0,
+        lyricAnswer: s.lyricAnswer || '（自訂歌曲未填標準歌詞，請以原曲對答案或裁判自由判定！）'
+      }));
     const chorusCustom = loadChorusCustomSongs();
     const base = [...CHORUS_EXTRA_SONGS, ...BUILTIN_SONGS.filter((s) => s.previewUrl && s.lyricAnswer)];
-    return [...chorusCustom, ...sharedCustom, ...base];
+    return [...state.sessionLocalSongs, ...chorusCustom, ...sharedCustom, ...base];
+  }
+
+  function getCustomSongCount() {
+    return (
+      state.sessionLocalSongs.length +
+      loadChorusCustomSongs().length +
+      loadCustomSongs().filter((s) => s.previewUrl).length
+    );
   }
 
   function getFilteredPool() {
     const all = getAllChorusSongs();
     if (state.filter === 'classic') return all.filter((s) => s.era === 'classic');
     if (state.filter === 'modern') return all.filter((s) => s.era !== 'classic');
-    if (state.filter === 'custom') return all.filter((s) => s.isChorusCustom || s.isCustom);
+    if (state.filter === 'custom') return all.filter((s) => s.isChorusCustom || s.isCustom || s.isLocalFile);
     return all;
+  }
+
+  function jumpToSongById(songId) {
+    const all = getAllChorusSongs();
+    const target = all.find((s) => s.id === songId);
+    if (!target) return;
+    let idx = state.deck.findIndex((s) => s.id === songId);
+    if (idx < 0) {
+      state.deck.unshift(target);
+      idx = 0;
+    }
+    state.songIdx = idx;
+    stopModalPreview();
+    resetRoundState();
+    closeActionModal?.();
+    renderRoomBar();
+    render();
+    showToast(`🎤 已點播《${target.title}》，按開始播放吧！`);
   }
 
   function rebuildDeck(seedOverride = null) {
@@ -434,9 +516,11 @@ export function initChorusGame(hostApi) {
           <span class="badge-pill">🎶 ${state.deck.length} 首原曲</span>
         </div>
         <div class="grb-actions">
+          <button type="button" class="chip-btn" id="btn-chorus-bar-add">➕ 自己加歌／點歌</button>
           <button type="button" class="chip-btn accent-chip" id="btn-chorus-create-room">🌐 開房產生 QR／代碼</button>
         </div>
       `;
+      $('btn-chorus-bar-add')?.addEventListener('click', () => openCustomSongModal('search'));
       $('btn-chorus-create-room')?.addEventListener('click', () => {
         soundFX.click();
         const seed = Math.floor(Math.random() * 65536);
@@ -455,12 +539,14 @@ export function initChorusGame(hostApi) {
           <span class="badge-pill">同步第 ${state.room.round} 首</span>
         </div>
         <div class="grb-actions">
+          <button type="button" class="chip-btn" id="btn-chorus-bar-add">➕ 加歌／點歌</button>
           <button type="button" class="chip-btn" id="btn-chorus-room-prev">◀ 上一首</button>
           <button type="button" class="chip-btn" id="btn-chorus-room-next">下一首 ▶</button>
           <button type="button" class="chip-btn accent-chip" id="btn-chorus-room-qr">📲 QR／代碼</button>
           <button type="button" class="chip-btn" id="btn-chorus-room-exit">退出房間</button>
         </div>
       `;
+      $('btn-chorus-bar-add')?.addEventListener('click', () => openCustomSongModal('search'));
       $('btn-chorus-room-prev')?.addEventListener('click', () => {
         if (state.room.round <= 1) return;
         soundFX.click();
@@ -517,11 +603,12 @@ export function initChorusGame(hostApi) {
   }
 
   function triggerChorusCutOff(manual = false) {
+    const song = currentSong();
     const audio = state.audioEl;
     if (audio && Number.isFinite(audio.currentTime) && audio.currentTime > 0.2) {
       state.stoppedAt = audio.currentTime;
     } else if (!state.stoppedAt) {
-      state.stoppedAt = state.cutSeconds > 0 ? state.cutSeconds : 5;
+      state.stoppedAt = (Number(song?.startSec) || 0) + (state.cutSeconds > 0 ? state.cutSeconds : 5);
     }
     stopAudioOnly();
     soundFX.timeUp();
@@ -536,24 +623,35 @@ export function initChorusGame(hostApi) {
   function playTrackSegment({ startSec = 0, durationSec = 8, kind = 'snippet', onAutoEnd = null }) {
     const song = currentSong();
     if (!song?.previewUrl) {
-      showToast('這首歌目前沒有試聽音檔，請換下一首！');
+      // 自訂純清唱／外接藍牙音響歌曲：直接切換到接唱倒數階段
+      stopAudioOnly();
+      state.stoppedAt = Number(song?.startSec) || 0;
+      state.phase = 'singing';
+      state.promptShown = false;
+      state.answerShown = false;
+      render();
+      startSingCountdown();
+      showToast('🎤 本曲為外接音響／純清唱模式，直接開始接唱倒數！');
       return;
     }
     stopAudioOnly();
+    stopModalPreview();
     soundFX.unlock();
     soundFX.setVideoDucking(true);
     state.playbackKind = kind;
 
     const audio = ensureAudio();
     audio.loop = false;
-    const safeStart = Math.max(0, Math.min(26, startSec));
-    const maxAvail = 29.8 - safeStart;
-    const actualDur = durationSec > 0 ? Math.min(durationSec, Math.max(1.5, maxAvail)) : Math.max(3, maxAvail);
+    const reqStart = Math.max(0, Number(startSec) || 0);
 
     const statusEl = $('chorus-play-status');
     if (statusEl) statusEl.textContent = '⏳ 正在載入高音質副歌原曲…';
 
     const begin = () => {
+      const totalDur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 29.8;
+      const safeStart = Math.max(0, Math.min(Math.max(0, totalDur - 1.5), reqStart));
+      const maxAvail = Math.max(1.5, totalDur - safeStart);
+      const actualDur = durationSec > 0 ? Math.min(durationSec, maxAvail) : Math.max(3, maxAvail);
       try { audio.currentTime = safeStart; } catch {}
       const startTs = Date.now();
       const p = audio.play();
@@ -700,65 +798,185 @@ export function initChorusGame(hostApi) {
     });
   }
 
-  function openCustomSongModal() {
+  function openCustomSongModal(initialTab = 'search') {
     soundFX.click();
+    stopAudioOnly();
+    if (typeof initialTab === 'string') state.modalTab = initialTab;
+
     const renderBody = () => {
-      const customs = loadChorusCustomSongs();
-      openActionModal(
-        '🔍 線上搜歌加進《副歌接唱王》',
-        `
-        <form id="form-chorus-search" style="display:flex;gap:8px;margin-bottom:10px;">
-          <input type="text" id="input-chorus-search" class="action-input" placeholder="輸入歌名或歌手（如：周杰倫 告白氣球）" />
-          <button type="submit" class="btn btn-primary">${state.searchLoading ? '搜尋中…' : '搜尋'}</button>
-        </form>
-        <div id="chorus-search-results" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-          ${
-            state.searchResults.length
-              ? state.searchResults
-                  .map(
-                    (r, i) => `
-              <div class="custom-word-item" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <span><strong>${escapeHtml(r.title)}</strong> <small style="color:var(--text-muted)">${escapeHtml(r.artist)} (${escapeHtml(r.year)})</small></span>
-                  <button type="button" class="chip-btn accent-chip" data-pick-cs="${i}">➕ 選這首</button>
-                </div>
-              </div>`
-                  )
-                  .join('')
-              : '<small style="color:var(--text-muted);">輸入關鍵字搜尋 Apple iTunes 官方 30 秒高音質原曲（零版權封鎖！）。</small>'
-          }
-        </div>
-        <div id="chorus-picked-form" class="hidden" style="padding:10px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);margin-bottom:12px;"></div>
-        <div style="border-top:1px dashed var(--border);padding-top:10px;">
-          <strong style="display:block;margin-bottom:6px;">⭐ 我的專屬副歌題庫（${customs.length} 首）</strong>
-          ${
-            customs.length
-              ? customs
-                  .map(
-                    (c, idx) => `
-                <div class="custom-word-item">
-                  <span><strong>${escapeHtml(c.title)}</strong> — <small>${escapeHtml(c.lyricAnswer)}</small></span>
-                  <button type="button" class="text-btn danger-text" data-del-cs="${idx}">刪除</button>
+      const allSongs = getAllChorusSongs();
+      const filteredManage = allSongs.filter((s) => {
+        const q = state.manageQuery.trim().toLowerCase();
+        if (!q) return true;
+        return `${s.title} ${s.artist} ${s.eraLabel || ''}`.toLowerCase().includes(q);
+      });
+
+      let tabBody = '';
+      if (state.modalTab === 'search') {
+        tabBody = `
+          <form id="form-chorus-search" style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="text" id="input-chorus-search" class="action-input" placeholder="搜尋歌名或歌手（如：周杰倫 告白氣球）" />
+            <button type="submit" class="btn btn-primary">${state.searchLoading ? '搜尋中…' : '搜尋'}</button>
+          </form>
+          <div id="chorus-search-results" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            ${
+              state.searchResults.length
+                ? state.searchResults
+                    .map(
+                      (r, i) => `
+                <div class="custom-word-item" style="gap:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                    ${r.artwork ? `<img src="${escapeHtml(r.artwork)}" alt="" style="width:40px;height:40px;border-radius:8px;flex-shrink:0;" />` : ''}
+                    <div style="min-width:0;">
+                      <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.title)}</strong>
+                      <small style="color:var(--text-muted)">${escapeHtml(r.artist)} (${escapeHtml(r.year)})</small>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-shrink:0;">
+                    <button type="button" class="chip-btn" data-prev-cs="${i}">${state.previewPlayingUrl === r.previewUrl ? '⏹ 停' : '🔊 試聽'}</button>
+                    <button type="button" class="chip-btn accent-chip" data-pick-cs="${i}">➕ 加入</button>
+                  </div>
                 </div>`
-                  )
-                  .join('')
-              : '<small style="color:var(--text-muted);">尚未自訂副歌題目，快搜尋一首你最愛的 KTV 神曲！</small>'
-          }
+                    )
+                    .join('')
+                : '<small style="color:var(--text-muted);">輸入關鍵字搜尋 Apple iTunes 官方 30 秒高音質原曲（零版權封鎖，可先試聽再加入！）。</small>'
+            }
+          </div>
+          <div id="chorus-picked-form" class="hidden" style="padding:12px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);"></div>
+        `;
+      } else if (state.modalTab === 'manual') {
+        tabBody = `
+          <form id="form-chorus-manual" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">🎵 歌名（必填）</label>
+                <input type="text" id="cs-m-title" class="action-input" placeholder="例如：紅豆" required style="width:100%;" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">🎤 歌手（選填）</label>
+                <input type="text" id="cs-m-artist" class="action-input" placeholder="例如：王菲" style="width:100%;" />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">🏷️ 分類</label>
+                <select id="cs-m-era" class="action-input" style="width:100%;">
+                  <option value="modern">🔥 流行新歌</option>
+                  <option value="classic">📻 經典老歌</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">⏩ 副歌起播秒數</label>
+                <input type="number" id="cs-m-start" class="action-input" value="0" min="0" max="600" placeholder="如 45" style="width:100%;" />
+              </div>
+            </div>
+            <div style="padding:10px;border-radius:10px;background:var(--surface-elevated);border:1.5px dashed var(--border);">
+              <label style="font-size:0.82rem;font-weight:800;display:block;margin-bottom:4px;">📁 上傳本機音檔（MP3 / M4A / WAV / OGG，免網路直接播！）</label>
+              <input type="file" id="cs-manual-file" accept="audio/*" style="width:100%;font-size:0.85rem;" />
+              ${
+                state.manualFileName
+                  ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px;">
+                      <small style="color:var(--success);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✅ 已選擇：${escapeHtml(state.manualFileName)}</small>
+                      <button type="button" class="chip-btn" id="btn-cs-manual-prev">${state.previewPlayingUrl === state.manualFileUrl ? '⏹ 停' : '🔊 試聽確認'}</button>
+                    </div>`
+                  : '<small style="color:var(--text-muted);display:block;margin-top:4px;">提示：上傳完整 MP3 後可填「副歌起播秒數」（如 45 秒）直跳副歌！本機檔案僅保留於本次開啟期間。</small>'
+              }
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">🔗 或貼上音檔網址／YouTube 連結（選填）</label>
+              <input type="text" id="cs-m-url" class="action-input" placeholder="留空會自動嘗試幫你配對 Apple iTunes 原曲" style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">👀 前一句引導詞（選填）</label>
+              <input type="text" id="cs-m-prompt" class="action-input" placeholder="例如：還沒好好的感受，雪花綻放的氣候……" style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:800;display:block;margin-bottom:3px;">✅ 要接唱的正確歌詞（選填，電腦自動驗詞用）</label>
+              <input type="text" id="cs-m-answer" class="action-input" placeholder="留空也能玩！直接播原曲對答案或裁判給分" style="width:100%;" />
+            </div>
+            <label class="toggle-row" style="margin:2px 0;">
+              <span>🚀 <strong>加入後立刻切這首開唱</strong></span>
+              <input type="checkbox" id="cs-m-playnow" checked />
+            </label>
+            <button type="submit" class="btn btn-success-solid btn-lg btn-block" ${state.manualSaving ? 'disabled' : ''}>
+              ${state.manualSaving ? '⏳ 處理音檔中…' : '💾 新增這首歌到歌單'}
+            </button>
+          </form>
+        `;
+      } else {
+        tabBody = `
+          <input type="text" id="cs-manage-query" class="action-input" value="${escapeHtml(state.manageQuery)}" placeholder="🔎 快速篩選歌名或歌手…" style="width:100%;margin-bottom:10px;" />
+          <div class="custom-words-list" style="max-height:46dvh;overflow-y:auto;">
+            ${
+              filteredManage.length
+                ? filteredManage
+                    .map(
+                      (s) => `
+                  <div class="custom-word-item" style="gap:8px;">
+                    <div style="min-width:0;flex:1;">
+                      <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.title)}</strong>
+                      <small style="color:var(--text-muted)">${escapeHtml(s.artist)}・${escapeHtml(s.eraLabel || '精選金曲')}${s.startSec ? `・${s.startSec}s 起播` : ''}</small>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                      <button type="button" class="chip-btn accent-chip" data-jump-cs="${escapeHtml(s.id)}">🎤 馬上唱這首</button>
+                      ${
+                        s.isLocalFile || s.isChorusCustom
+                          ? `<button type="button" class="text-btn danger-text" data-del-cs-id="${escapeHtml(s.id)}">🗑️ 刪除</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>`
+                    )
+                    .join('')
+                : '<small style="color:var(--text-muted);">找不到符合的歌曲喔！</small>'
+            }
+          </div>
+        `;
+      }
+
+      openActionModal(
+        '🎶 自己添加歌曲＆點歌',
+        `
+        <div class="segmented" style="margin-bottom:12px;">
+          <button type="button" class="${state.modalTab === 'search' ? 'active' : ''}" data-cmtab="search">🔍 線上搜歌加歌</button>
+          <button type="button" class="${state.modalTab === 'manual' ? 'active' : ''}" data-cmtab="manual">📁 手動加歌／上傳</button>
+          <button type="button" class="${state.modalTab === 'manage' ? 'active' : ''}" data-cmtab="manage">📋 全部歌單點歌</button>
         </div>
+        ${tabBody}
         `
       );
 
+      document.querySelectorAll('[data-cmtab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          soundFX.click();
+          stopModalPreview();
+          state.modalTab = b.dataset.cmtab;
+          renderBody();
+        });
+      });
+
+      // Tab 1: 線上搜歌
       $('form-chorus-search')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const q = $('input-chorus-search')?.value.trim();
         if (!q) return;
+        stopModalPreview();
         state.searchLoading = true;
         renderBody();
-        const res = await searchItunesJsonp(q, 5);
+        const res = await searchItunesJsonp(q, 6);
         state.searchLoading = false;
         state.searchResults = res;
         if (!res.length) showToast('找不到試聽結果，換個關鍵字試試！');
         renderBody();
+      });
+
+      document.querySelectorAll('[data-prev-cs]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.searchResults[Number(btn.dataset.prevCs)];
+          if (!item) return;
+          toggleModalPreview(item.previewUrl, 0);
+          renderBody();
+        });
       });
 
       document.querySelectorAll('[data-pick-cs]').forEach((btn) => {
@@ -769,50 +987,191 @@ export function initChorusGame(hostApi) {
           if (!wrap) return;
           wrap.classList.remove('hidden');
           wrap.innerHTML = `
-            <strong style="display:block;margin-bottom:6px;">✅ 編輯《${escapeHtml(item.title)}》接唱歌詞</strong>
+            <strong style="display:block;margin-bottom:6px;">✅ 加入《${escapeHtml(item.title)}》設定</strong>
+            <div style="margin-bottom:6px;">
+              <label style="font-size:0.78rem;font-weight:800;">⏩ 起播秒數（預設 0）</label>
+              <input type="number" id="cs-start" class="action-input" value="0" min="0" max="25" style="width:100%;margin-top:2px;" />
+            </div>
             <input type="text" id="cs-prompt" class="action-input" placeholder="前一句引導詞（選填）" style="margin-bottom:6px;width:100%;" />
-            <input type="text" id="cs-answer" class="action-input" placeholder="必填：要接唱的正確歌詞" style="margin-bottom:8px;width:100%;" />
+            <input type="text" id="cs-answer" class="action-input" placeholder="接唱正確歌詞（選填，留空也能現場唱＋對原曲）" style="margin-bottom:6px;width:100%;" />
+            <label class="toggle-row" style="margin-bottom:8px;">
+              <span>🚀 <strong>加入後立刻切這首開唱</strong></span>
+              <input type="checkbox" id="cs-playnow" checked />
+            </label>
             <button type="button" class="btn btn-success-solid btn-block" id="btn-cs-save">💾 加入副歌接唱歌單</button>
           `;
           $('btn-cs-save')?.addEventListener('click', () => {
-            const ans = $('cs-answer')?.value.trim();
-            if (!ans) { showToast('請輸入要接唱的正確歌詞！'); return; }
-            const next = loadChorusCustomSongs();
-            next.unshift({
-              id: 'cu_' + Date.now(),
+            const playNow = Boolean($('cs-playnow')?.checked);
+            const newId = 'cu_' + Date.now();
+            const newSong = {
+              id: newId,
               isChorusCustom: true,
-              era: 'modern',
+              era: (parseInt(item.year, 10) || 2020) < 2012 ? 'classic' : 'modern',
               eraLabel: '⭐ 我的加歌',
               title: item.title,
               artist: item.artist,
               year: item.year,
+              startSec: Math.max(0, Number($('cs-start')?.value) || 0),
               previewUrl: item.previewUrl,
               artwork: item.artwork,
               lyricPrompt: $('cs-prompt')?.value.trim() || `播放《${item.title}》副歌停下後，接著唱！`,
-              lyricAnswer: ans
-            });
+              lyricAnswer: $('cs-answer')?.value.trim() || '（自訂歌曲未填標準歌詞，請以原曲對答案或裁判自由判定！）'
+            };
+            const next = loadChorusCustomSongs();
+            next.unshift(newSong);
             saveChorusCustomSongs(next);
             soundFX.win();
-            showToast(`已加入《${item.title}》到接唱歌單！`);
             rebuildDeck(state.room ? state.room.seed : null);
-            render();
-            renderBody();
+            if (playNow) {
+              jumpToSongById(newId);
+            } else {
+              showToast(`已加入《${item.title}》到接唱歌單！`);
+              renderRoomBar();
+              render();
+              renderBody();
+            }
           });
         });
       });
 
-      document.querySelectorAll('[data-del-cs]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          soundFX.click();
+      // Tab 2: 手動加歌／上傳本機音檔
+      $('cs-manual-file')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const prevTitle = $('cs-m-title')?.value || '';
+        const prevArtist = $('cs-m-artist')?.value || '';
+        const prevStart = $('cs-m-start')?.value || '0';
+        const prevEra = $('cs-m-era')?.value || 'modern';
+        const prevPrompt = $('cs-m-prompt')?.value || '';
+        const prevAnswer = $('cs-m-answer')?.value || '';
+        stopModalPreview();
+        state.manualFileUrl = URL.createObjectURL(file);
+        state.manualFileName = file.name;
+        renderBody();
+        if ($('cs-m-title')) $('cs-m-title').value = prevTitle || file.name.replace(/\.[^.]+$/, '');
+        if ($('cs-m-artist')) $('cs-m-artist').value = prevArtist;
+        if ($('cs-m-start')) $('cs-m-start').value = prevStart;
+        if ($('cs-m-era')) $('cs-m-era').value = prevEra;
+        if ($('cs-m-prompt')) $('cs-m-prompt').value = prevPrompt;
+        if ($('cs-m-answer')) $('cs-m-answer').value = prevAnswer;
+      });
+
+      $('btn-cs-manual-prev')?.addEventListener('click', () => {
+        const sec = Math.max(0, Number($('cs-m-start')?.value) || 0);
+        toggleModalPreview(state.manualFileUrl, sec);
+        const btn = $('btn-cs-manual-prev');
+        if (btn) btn.textContent = state.previewPlayingUrl === state.manualFileUrl ? '⏹ 停' : '🔊 試聽確認';
+      });
+
+      $('form-chorus-manual')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = $('cs-m-title')?.value.trim();
+        if (!title) { showToast('請輸入歌名！'); return; }
+        const artist = $('cs-m-artist')?.value.trim() || '自訂金曲';
+        const era = $('cs-m-era')?.value || 'modern';
+        const startSec = Math.max(0, Number($('cs-m-start')?.value) || 0);
+        const rawUrl = $('cs-m-url')?.value.trim() || '';
+        const lyricPrompt = $('cs-m-prompt')?.value.trim() || `播放《${title}》副歌停下後，接著唱！`;
+        const lyricAnswer = $('cs-m-answer')?.value.trim() || '（自訂歌曲未填標準歌詞，請以原曲對答案或裁判自由判定！）';
+        const playNow = Boolean($('cs-m-playnow')?.checked);
+
+        let finalUrl = state.manualFileUrl || '';
+        let artwork = '';
+        const isLocalFile = Boolean(state.manualFileUrl);
+
+        if (!finalUrl) {
+          const isDirectAudio = /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(rawUrl) || /^https?:\/\/audio-/i.test(rawUrl);
+          if (isDirectAudio) {
+            finalUrl = rawUrl;
+          } else {
+            state.manualSaving = true;
+            const res = await searchItunesJsonp(`${artist === '自訂金曲' ? '' : artist} ${title}`.trim(), 1);
+            state.manualSaving = false;
+            if (res.length && res[0].previewUrl) {
+              finalUrl = res[0].previewUrl;
+              artwork = res[0].artwork || '';
+            }
+          }
+        }
+
+        const newId = (isLocalFile ? 'loc_' : 'cu_') + Date.now();
+        const newSong = {
+          id: newId,
+          isLocalFile,
+          isChorusCustom: !isLocalFile,
+          era,
+          eraLabel: isLocalFile ? '📁 本機音檔' : finalUrl ? '⭐ 我的加歌' : '🎤 純清唱／外接音響',
+          title,
+          artist,
+          year: '自訂',
+          startSec,
+          previewUrl: finalUrl,
+          artwork,
+          lyricPrompt,
+          lyricAnswer
+        };
+
+        if (isLocalFile) {
+          state.sessionLocalSongs.unshift(newSong);
+        } else {
           const next = loadChorusCustomSongs();
-          next.splice(Number(btn.dataset.delCs), 1);
+          next.unshift(newSong);
           saveChorusCustomSongs(next);
-          rebuildDeck(state.room ? state.room.seed : null);
+        }
+
+        // 清空暫存選檔指標（保留已建立的 blob URL 供歌曲播放）
+        state.manualFileUrl = '';
+        state.manualFileName = '';
+        stopModalPreview();
+        soundFX.win();
+        rebuildDeck(state.room ? state.room.seed : null);
+
+        if (playNow) {
+          jumpToSongById(newId);
+        } else {
+          showToast(`已新增《${title}》到歌單！`);
+          state.modalTab = 'manage';
+          renderRoomBar();
           render();
           renderBody();
+        }
+      });
+
+      // Tab 3: 全部歌單點歌／刪除
+      $('cs-manage-query')?.addEventListener('input', (e) => {
+        state.manageQuery = e.target.value;
+        const caret = e.target.selectionStart;
+        renderBody();
+        const el = $('cs-manage-query');
+        if (el) {
+          el.focus();
+          try { el.setSelectionRange(caret, caret); } catch {}
+        }
+      });
+
+      document.querySelectorAll('[data-jump-cs]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          soundFX.click();
+          jumpToSongById(btn.dataset.jumpCs);
+        });
+      });
+
+      document.querySelectorAll('[data-del-cs-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          soundFX.click();
+          const delId = btn.dataset.delCsId;
+          state.sessionLocalSongs = state.sessionLocalSongs.filter((s) => s.id !== delId);
+          const next = loadChorusCustomSongs().filter((s) => s.id !== delId);
+          saveChorusCustomSongs(next);
+          rebuildDeck(state.room ? state.room.seed : null);
+          renderRoomBar();
+          render();
+          renderBody();
+          showToast('已刪除該首自訂歌曲！');
         });
       });
     };
+
     renderBody();
   }
 
@@ -872,7 +1231,7 @@ export function initChorusGame(hostApi) {
     const song = currentSong();
     const activePlayer = state.players[state.activePlayerIdx] || state.players[0];
     const hideSongTitle = state.blindMode && (state.phase === 'ready' || state.phase === 'playing');
-    const customCount = loadChorusCustomSongs().length + loadCustomSongs().filter((s) => s.previewUrl && s.lyricAnswer).length;
+    const customCount = getCustomSongCount();
 
     const cutDesc = state.cutSeconds > 0 ? `${state.cutSeconds} 秒` : '手動 DJ';
     const songTitleText = hideSongTitle ? '🙈 盲唱神秘曲目（停歌後揭曉！）' : `${song.artist}《${song.title}》`;
@@ -885,12 +1244,15 @@ export function initChorusGame(hostApi) {
           <div class="chorus-challenger-pill">🎤 本輪接唱挑戰者：<strong>${escapeHtml(activePlayer.name)}</strong></div>
           <div class="chorus-song-badge">${escapeHtml(songMetaText)}</div>
           <div class="chorus-song-title">${escapeHtml(songTitleText)}</div>
-          <div class="chorus-counter">第 ${(state.songIdx % state.deck.length) + 1} / ${state.deck.length} 首・停歌設定：${escapeHtml(cutDesc)}</div>
+          <div class="chorus-counter">第 ${(state.songIdx % state.deck.length) + 1} / ${state.deck.length} 首・停歌設定：${escapeHtml(cutDesc)}${song.startSec ? `・從 ${song.startSec}s 起播` : ''}</div>
           <div class="chorus-main-actions">
             <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-chorus-start">
-              ${state.cutSeconds > 0 ? `▶️ 播一小段副歌（${state.cutSeconds} 秒後驟停！）` : '▶️ 開始播副歌（手動 DJ 隨時切停！）'}
+              ${!song.previewUrl ? '🎤 開始接唱倒數（純清唱／外接音響）' : state.cutSeconds > 0 ? `▶️ 播一小段副歌（${state.cutSeconds} 秒後驟停！）` : '▶️ 開始播副歌（手動 DJ 隨時切停！）'}
             </button>
-            <button type="button" class="btn btn-outline btn-block" id="btn-chorus-skip-song">⏭️ 換一首歌（不扣分）</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-outline" id="btn-chorus-skip-song">⏭️ 換一首歌</button>
+              <button type="button" class="btn btn-accent" id="btn-chorus-stage-add">➕ 自己添加歌曲／點歌</button>
+            </div>
           </div>
         </div>
       `;
@@ -1049,7 +1411,7 @@ export function initChorusGame(hostApi) {
       <div class="panel chorus-panel">
         <div class="panel-header" style="margin-bottom:8px;">
           <h3>⚙️ 歌單與驟停設定</h3>
-          <button type="button" class="chip-btn accent-chip" id="btn-chorus-custom-song">🔍 線上搜歌加進歌單${customCount ? ` (${customCount})` : ''}</button>
+          <button type="button" class="chip-btn accent-chip" id="btn-chorus-custom-song">➕ 自己加歌／管理歌單${customCount ? ` (${customCount})` : ''}</button>
         </div>
         <div class="chorus-setting-row">
           <span class="cs-label">🎵 歌單</span>
@@ -1132,7 +1494,8 @@ export function initChorusGame(hostApi) {
       render();
     });
     $('btn-chorus-ranking')?.addEventListener('click', openRankingModal);
-    $('btn-chorus-custom-song')?.addEventListener('click', openCustomSongModal);
+    $('btn-chorus-custom-song')?.addEventListener('click', () => openCustomSongModal('search'));
+    $('btn-chorus-stage-add')?.addEventListener('click', () => openCustomSongModal('search'));
 
     // 設定切換
     document.querySelectorAll('[data-cfilter]').forEach((b) => {
@@ -1179,11 +1542,16 @@ export function initChorusGame(hostApi) {
 
     // 舞台按鈕
     $('btn-chorus-start')?.addEventListener('click', () => {
+      const song = currentSong();
+      if (!song.previewUrl) {
+        playTrackSegment({ startSec: 0, durationSec: 0, kind: 'snippet' });
+        return;
+      }
       state.phase = 'playing';
       state.stoppedAt = 0;
       render();
       playTrackSegment({
-        startSec: 0,
+        startSec: Number(song.startSec) || 0,
         durationSec: state.cutSeconds,
         kind: 'snippet',
         onAutoEnd: () => triggerChorusCutOff(false)
@@ -1214,8 +1582,10 @@ export function initChorusGame(hostApi) {
         renderAuxAudioButtons();
         return;
       }
-      const dur = Math.max(2, state.stoppedAt || state.cutSeconds || 6);
-      playTrackSegment({ startSec: 0, durationSec: dur, kind: 'replay' });
+      const song = currentSong();
+      const sStart = Number(song.startSec) || 0;
+      const dur = Math.max(2, (state.stoppedAt - sStart) || state.cutSeconds || 6);
+      playTrackSegment({ startSec: sStart, durationSec: dur, kind: 'replay' });
       renderAuxAudioButtons();
     });
     $('btn-chorus-verify')?.addEventListener('click', () => {
@@ -1225,7 +1595,7 @@ export function initChorusGame(hostApi) {
         renderAuxAudioButtons();
         return;
       }
-      const resumeAt = Math.min(22, Math.max(0, state.stoppedAt || 0));
+      const resumeAt = Math.max(0, state.stoppedAt || Number(currentSong().startSec) || 0);
       playTrackSegment({ startSec: resumeAt, durationSec: 8, kind: 'verify' });
       renderAuxAudioButtons();
     });
@@ -1278,8 +1648,9 @@ export function initChorusGame(hostApi) {
         if (btn) btn.textContent = '🔊 播原曲 30 秒全場大合唱';
         return;
       }
+      const sStart = Number(currentSong().startSec) || 0;
       playTrackSegment({
-        startSec: 0,
+        startSec: sStart,
         durationSec: 30,
         kind: 'full',
         onAutoEnd: () => {
