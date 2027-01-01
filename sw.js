@@ -1,10 +1,10 @@
 /**
- * 派對遊戲盒 PWA Service Worker (v4.3.2)
+ * 派對遊戲盒 PWA Service Worker (v4.4.0)
  * - HTML / JS / CSS 採 Network-First（連網必拿最新版，斷網自動無縫讀離線快取！）
  * - 圖片／圖示（含全部 68 張諧音梗插畫）全部預快取，iPhone 離線照樣 100% 顯示！
  */
 
-const CACHE_NAME = 'partybox-pwa-v4.3.2';
+const CACHE_NAME = 'partybox-pwa-v4.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',

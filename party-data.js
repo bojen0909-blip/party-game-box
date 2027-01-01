@@ -57,8 +57,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 36,
     hint: '華語歌壇永遠的甜姐兒，KTV 必唱抒情金曲（7字歌名）',
-    lyricPrompt: '你問我愛你有多深，我愛你有幾分……',
-    lyricAnswer: '我的情也真，我的愛也真，月亮代表我的心'
+    previewStartSec: 1.5,
+    previewCutSec: 15.5,
+    lyricPrompt: '你問我愛你有多深，我愛你有幾分',
+    lyricAnswer: '你去想一想，你去看一看，月亮代表我的心',
+    fullChorus: '你問我愛你有多深，我愛你有幾分，你去想一想，你去看一看，月亮代表我的心'
   },
   {
     id: 'c2',
@@ -75,8 +78,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 19,
     hint: '開頭前奏一響全家就會微笑的 3 字經典甜蜜老歌',
-    lyricPrompt: '甜蜜蜜，你笑得甜蜜蜜……',
-    lyricAnswer: '好像花兒開在春風裡，開在春風裡'
+    previewStartSec: 0,
+    previewCutSec: 15.1,
+    lyricPrompt: '夢裡，夢裡見過你，甜蜜，笑得多甜蜜',
+    lyricAnswer: '是你，是你，夢見的就是你',
+    fullChorus: '夢裡夢裡見過你，甜蜜笑得多甜蜜，是你，是你，夢見的就是你；在哪裡在哪裡見過你'
   },
   {
     id: 'c3',
@@ -93,8 +99,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 78,
     hint: '台灣搖滾天王代表作，電吉他前奏超經典（5字歌名）',
-    lyricPrompt: '讓我將你心兒摘下，試著將它慢慢溶化……',
-    lyricAnswer: '看我在你心中是否仍完美無瑕'
+    previewStartSec: 0,
+    previewCutSec: 16.9,
+    lyricPrompt: '依然愛我無法自拔，心中是否有我未曾到過的地方啊',
+    lyricAnswer: '那裡湖面總是澄清，那裡空氣充滿寧靜，雪白明月照在大地',
+    fullChorus: '心中是否有我未曾到過的地方啊，那裡湖面總是澄清，那裡空氣充滿寧靜，雪白明月照在大地，藏著你不願提起的'
   },
   {
     id: 'c4',
@@ -111,8 +120,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 62,
     hint: '天后阿妹經典失戀情歌，問你今天海是什麼顏色（2字歌名）',
-    lyricPrompt: '寫信告訴我今天，海是什麼顏色……',
-    lyricAnswer: '夜夜陪著你的海，心情又如何'
+    previewStartSec: 0,
+    previewCutSec: 12.2,
+    lyricPrompt: '還是什麼顏色，夜夜陪著你的海，心情又如何',
+    lyricAnswer: '灰色是不想說，藍色是憂鬱',
+    fullChorus: '夜夜陪著你的海心情又如何，灰色是不想說，藍色是憂鬱，而漂泊的你狂浪的心停在哪裡'
   },
   {
     id: 'c5',
@@ -129,8 +141,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 65,
     hint: '畢業典禮、尾牙、聚會大合唱必點國民金曲（2字歌名）',
-    lyricPrompt: '朋友一生一起走，那些日子不再有……',
-    lyricAnswer: '一句話，一輩子，一生情，一杯酒'
+    previewStartSec: 8.5,
+    previewCutSec: 17.1,
+    lyricPrompt: '這些年，一個人，風也過，雨也走',
+    lyricAnswer: '有過淚，有過錯，還記得堅持什麼',
+    fullChorus: '這些年一個人，風也過雨也走，有過淚有過錯，還記得堅持什麼，真愛過才會懂，會寂寞會回首'
   },
   {
     id: 'c6',
@@ -147,8 +162,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 68,
     hint: '歌神張學友暢銷神曲，前奏二胡/提琴一響就起雞皮疙瘩（2字）',
-    lyricPrompt: '我和你吻別，在無人的街……',
-    lyricAnswer: '讓風癡笑我不能拒絕'
+    previewStartSec: 0,
+    previewCutSec: 16.1,
+    lyricPrompt: '就在一轉眼，發現你的臉，已經陌生不會再像從前',
+    lyricAnswer: '我的世界開始下雪，冷得讓我無法多愛一天',
+    fullChorus: '總在剎那間有一些了解，說過的話不可能會實現，就在一轉眼發現你的臉，已經陌生不會再像從前；我的世界開始下雪，冷得讓我無法多愛一天'
   },
   {
     id: 'c7',
@@ -165,8 +183,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 58,
     hint: '奶茶劉若英青春回憶殺，講述「總算學會了如何去愛」（2字）',
-    lyricPrompt: '後來，我總算學會了如何去愛……',
-    lyricAnswer: '可惜你早已遠去，消失在人海'
+    previewStartSec: 0,
+    previewCutSec: 12.8,
+    lyricPrompt: '落在我藍色百褶裙上，愛你，你輕聲說',
+    lyricAnswer: '我低下頭，聞見一陣芬芳',
+    fullChorus: '落在我藍色百褶裙上，愛你，你輕聲說，我低下頭聞見一陣芬芳；那個永恆的夜晚，十七歲仲夏，你吻我的那個夜晚'
   },
   {
     id: 'c8',
@@ -183,8 +204,11 @@ export const BUILTIN_SONGS = [
     introStart: 12,
     chorusStart: 68,
     hint: '鋼琴前奏超溫柔，唱著要變成你最愛的天使（2字歌名）',
-    lyricPrompt: '我要變成童話裡，你愛的那個天使……',
-    lyricAnswer: '張開雙手，變成翅膀守護你'
+    previewStartSec: 0,
+    previewCutSec: 13.8,
+    lyricPrompt: '忘了有多久，再沒聽到你，對我說你，最愛的故事',
+    lyricAnswer: '我想了很久，我開始慌了，是不是我又做錯了什麼',
+    fullChorus: '忘了有多久再沒聽到你，對我說你最愛的故事；我想了很久我開始慌了，是不是我又做錯了什麼'
   },
   {
     id: 'c9',
@@ -201,8 +225,11 @@ export const BUILTIN_SONGS = [
     introStart: 12,
     chorusStart: 68,
     hint: '「愛真的需要＿＿」，這首歌幾乎全台灣人都會接唱！（2字）',
-    lyricPrompt: '愛真的需要勇氣，來面對流言蜚語……',
-    lyricAnswer: '只要你一個眼神肯定，我的愛就有意義'
+    previewStartSec: 6.2,
+    previewCutSec: 14.6,
+    lyricPrompt: '愛真的需要勇氣，來面對流言蜚語',
+    lyricAnswer: '只要你一個眼神肯定，我的愛就有意義',
+    fullChorus: '愛真的需要勇氣，來面對流言蜚語，只要你一個眼神肯定，我的愛就有意義；我們都需要勇氣，去相信會在一起'
   },
   {
     id: 'c10',
@@ -219,8 +246,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 68,
     hint: '天團五月天最熱血勵志代表作，逆風的方向更適合飛翔（2字）',
-    lyricPrompt: '我和我最後的倔強，握緊雙手絕對不放……',
-    lyricAnswer: '下一站是不是天堂，就算失望不能絕望'
+    previewStartSec: 0,
+    previewCutSec: 8.4,
+    lyricPrompt: '我和我最後的倔強，握緊雙手絕對不放',
+    lyricAnswer: '下一站是不是天堂，就算失望不能絕望',
+    fullChorus: '我和我最後的倔強，握緊雙手絕對不放，下一站是不是天堂，就算失望不能絕望；我和我驕傲的倔強，我在風中大聲的唱'
   },
   {
     id: 'c11',
@@ -237,8 +267,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 50,
     hint: '動感天后超洗腦舞曲，「我要送你＿＿的想念」（3字歌名）',
-    lyricPrompt: '我要送你日不落的想念，寄出代表愛的明信片……',
-    lyricAnswer: '我要送你日不落的愛戀，心牽著心把世界走遍'
+    previewStartSec: 9,
+    previewCutSec: 17.4,
+    lyricPrompt: '我要送你日不落的想念，寄出代表愛的明信片',
+    lyricAnswer: '我要送你日不落的愛戀，心牽著心把世界走遍',
+    fullChorus: '我要送你日不落的想念，寄出代表愛的明信片；我要送你日不落的愛戀，心牽著心把世界走遍'
   },
   {
     id: 'c12',
@@ -255,8 +288,11 @@ export const BUILTIN_SONGS = [
     introStart: 4,
     chorusStart: 62,
     hint: '行走的 CD 中國風成名曲，「圈圈圓圓圈圈」（2字歌名）',
-    lyricPrompt: '不懂愛恨情愁煎熬的我們，都以為相愛就像風雲的善變……',
-    lyricAnswer: '相信愛一天，抵過永遠，在這一剎那凍結了時間'
+    previewStartSec: 0,
+    previewCutSec: 15.9,
+    lyricPrompt: '你在身邊就是緣，緣份寫在三生石上面',
+    lyricAnswer: '愛有萬分之一天，寧願我就葬在這一點',
+    fullChorus: '你在身邊就是緣，緣份寫在三生石上面，愛有萬分之一天，寧願我就葬在這一點；圈圈圓圓圈圈，天天年年天天的我'
   },
   {
     id: 'c13',
@@ -273,26 +309,32 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 35,
     hint: '台語天后最催淚經典，唱盡牽手一輩子的深情（2字歌名）',
-    lyricPrompt: '有一日咱若老，找無人甲咱友孝……',
-    lyricAnswer: '我會陪你坐惦椅寮，聽你講少年的時陣，你有外敖'
+    previewStartSec: 15,
+    previewCutSec: 19.6,
+    lyricPrompt: '有一日咱若老',
+    lyricAnswer: '無新婦甲咱友孝，你若無聊，提咱的相片',
+    fullChorus: '有一日咱若老，無新婦甲咱友孝，你若無聊，提咱的相片'
   },
   {
     id: 'c14',
-    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/16/c8/5e16c835-df85-2183-6d8c-325cb3cc842e/mzaf_2373174907656040679.plus.aac.p.m4a',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/67/fb/2e67fbfd-18e1-f717-e36a-d541737e70a9/mzaf_5520585043805850858.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/72/e7/c7/72e7c712-7417-e73a-d802-6569af1489df/cover.jpg/300x300bb.jpg',
     era: 'classic',
     ageGroup: 'senior',
     vibe: 'all',
     eraLabel: '📻 華語經典老歌',
     title: '童年',
-    artist: '羅大佑',
-    year: '1982',
+    artist: '張艾嘉',
+    year: '1981',
     ytId: '',
     introStart: 0,
     chorusStart: 30,
-    hint: '池塘邊的榕樹上知了在聲聲叫著夏天，全民懷舊神曲（2字）',
-    lyricPrompt: '總是等到睡覺前，才知道功課只做了一點點……',
-    lyricAnswer: '總是等到考試以後，才知道該唸的書都沒有唸'
+    hint: '池塘邊的榕樹上知了在聲聲叫著夏天，張艾嘉經典暖心女聲版（2字）',
+    previewStartSec: 12,
+    previewCutSec: 19.8,
+    lyricPrompt: '隔壁班的那個男孩，怎麼還沒經過我的窗前',
+    lyricAnswer: '嘴裡的零食，手裡的漫畫，心裡初戀的童年',
+    fullChorus: '諸葛四郎和魔鬼黨，到底誰搶到那支寶劍；隔壁班的那個男孩怎麼還沒經過我的窗前，嘴裡的零食手裡的漫畫，心裡初戀的童年'
   },
   {
     id: 'c15',
@@ -309,8 +351,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '爸媽年代 KTV 必點抒情金曲，問你歸期未有期（5字）',
-    lyricPrompt: '沒有我的日子裡，你要保重你自己……',
-    lyricAnswer: '你問我何時歸故里，我也輕聲的問自己'
+    previewStartSec: 0,
+    previewCutSec: 10.9,
+    lyricPrompt: '你問我何時歸故里，我也輕聲的問自己',
+    lyricAnswer: '不是在此時，不知在何時，我想大約會是在冬季',
+    fullChorus: '你問我何時歸故里，我也輕聲的問自己，不是在此時不知在何時，我想大約會是在冬季'
   },
   {
     id: 'c16',
@@ -327,8 +372,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '高音小王子最熱血的勵志神曲（7字歌名）',
-    lyricPrompt: '我知道我的未來不是夢，我認真的過每一分鐘……',
-    lyricAnswer: '我的未來不是夢，我的心跟著希望在動'
+    previewStartSec: 0,
+    previewCutSec: 8.6,
+    lyricPrompt: '也不放棄自己想要的生活',
+    lyricAnswer: '你是不是像我整天忙著追求，追求一種意想不到的溫柔',
+    fullChorus: '也不放棄自己想要的生活；你是不是像我整天忙著追求，追求一種意想不到的溫柔'
   },
   {
     id: 'c17',
@@ -345,8 +393,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: '天后王菲必點浪漫情歌，「有時候，有時候」（2字歌名）',
-    lyricPrompt: '可是我有時候，寧願選擇留戀不放手……',
-    lyricAnswer: '等到風景都看透，也許你會陪我看細水長流'
+    previewStartSec: 0,
+    previewCutSec: 12.9,
+    lyricPrompt: '學會珍惜天長和地久，有時候，有時候，我會相信一切有盡頭',
+    lyricAnswer: '相聚離開，都有時候，沒有什麼會永垂不朽',
+    fullChorus: '有時候有時候，我會相信一切有盡頭，相聚離開都有時候，沒有什麼會永垂不朽'
   },
   {
     id: 'c18',
@@ -363,8 +414,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 35,
     hint: '90年代大街小巷都在播的百萬銷量金曲（3字歌名）',
-    lyricPrompt: '你總是心太軟，心太軟，獨自一個人流淚到天亮……',
-    lyricAnswer: '你無怨無悔的愛著那個人，我知道你根本沒那麼堅強'
+    previewStartSec: 6.6,
+    previewCutSec: 16.1,
+    lyricPrompt: '你無怨無悔的愛著那個人，我知道你根本沒那麼堅強',
+    lyricAnswer: '你總是心太軟，心太軟，把所有問題都自己扛',
+    fullChorus: '你無怨無悔的愛著那個人，我知道你根本沒那麼堅強；你總是心太軟，心太軟，把所有問題都自己扛'
   },
   {
     id: 'c19',
@@ -381,8 +435,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '伍佰老師現場必讓全場自己大合唱的搖滾情歌（4字）',
-    lyricPrompt: '不要再想你，不要再愛你，讓時間悄悄的飛逝，抹去我倆的回憶……',
-    lyricAnswer: '對於你的名字，從今不會再提起，不再讓悲傷將我心佔據'
+    previewStartSec: 6.2,
+    previewCutSec: 18.2,
+    lyricPrompt: '讓它隨風去，讓它無痕跡，所有快樂悲傷所有過去，統統都拋去',
+    lyricAnswer: '心中想的念的盼的望的，不會再是你',
+    fullChorus: '讓它隨風去，讓它無痕跡，所有快樂悲傷所有過去統統都拋去；心中想的念的盼的望的不會再是你'
   },
   {
     id: 'c20',
@@ -399,8 +456,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '木吉他自彈自唱必練神曲，「我到了這個時候還是一樣」（4字）',
-    lyricPrompt: '愛我別走，如果你說你不愛我……',
-    lyricAnswer: '不要聽見你真的說出口，再給我一點溫柔'
+    previewStartSec: 0,
+    previewCutSec: 7.8,
+    lyricPrompt: '迎面而來的月光拉長身影',
+    lyricAnswer: '漫無目的地走在冷冷的街',
+    fullChorus: '迎面而來的月光拉長身影，漫無目的地走在冷冷的街，我沒有你的消息，因為我在想你，愛我別走'
   },
   {
     id: 'c21',
@@ -417,8 +477,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: '融入台灣童謠的出道成名曲，阿嬤的聲音超溫暖（3字）',
-    lyricPrompt: '我愛上讓我奮不顧身的一個人，我以為這就是我所追求的世界……',
-    lyricAnswer: '然而橫衝直撞，被誤解被騙，是否成人的世界背後總有殘缺'
+    previewStartSec: 19.5,
+    previewCutSec: 24.5,
+    lyricPrompt: '我愛上讓我奮不顧身的一個人',
+    lyricAnswer: '我以為這就是我所追求的世界',
+    fullChorus: '我愛上讓我奮不顧身的一個人，我以為這就是我所追求的世界，然而橫衝直撞'
   },
   {
     id: 'c22',
@@ -435,8 +498,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '台灣女子天團出道金曲，「友達以上」下一句（4字）',
-    lyricPrompt: '再靠近一點點，就讓你牽手，再勇敢一點點，我就跟你走……',
-    lyricAnswer: '你還等什麼，時間已經不多，再下去只好只做朋友'
+    previewStartSec: 0,
+    previewCutSec: 12.9,
+    lyricPrompt: '友達以上，戀人未滿，甜蜜心煩，愉悅混亂',
+    lyricAnswer: '我們以後會變怎樣，我迫不及待想知道答案',
+    fullChorus: '友達以上戀人未滿，甜蜜心煩愉悅混亂，我們以後會變怎樣，我迫不及待想知道答案；再靠近一點點就讓你牽手'
   },
   {
     id: 'c23',
@@ -453,8 +519,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: 'R&B 教父經典求婚神曲，「I love you 一直都在這裡」（4字）',
-    lyricPrompt: '忘了是怎麼開始，也許就是對你有一種感覺……',
-    lyricAnswer: '忽然間發現自己，已深深愛上你，真的很簡單'
+    previewStartSec: 0,
+    previewCutSec: 12.7,
+    lyricPrompt: '都已無所謂，是是非非無法抉擇',
+    lyricAnswer: '沒有後悔，為愛日夜去跟隨',
+    fullChorus: '都已無所謂，是是非非無法抉擇，沒有後悔為愛日夜去跟隨，那個瘋狂的是我，I love you'
   },
   {
     id: 'c24',
@@ -471,8 +540,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '情歌天后經典療傷 KTV 必唱，「揮別錯的才能和對的相逢」（4字）',
-    lyricPrompt: '分手快樂，祝你快樂，你可以找到更好的……',
-    lyricAnswer: '不想過冬，厭倦沉重，就飛去熱帶的島嶼游泳'
+    previewStartSec: 0,
+    previewCutSec: 15.5,
+    lyricPrompt: '我無法幫你預言，委曲求全有沒有用',
+    lyricAnswer: '可是我多麼不捨，朋友愛的那麼苦痛',
+    fullChorus: '我無法幫你預言，委曲求全有沒有用，可是我多麼不捨，朋友愛的那麼苦痛；愛可以不問對錯，只要有喜悅感動'
   },
   {
     id: 'c25',
@@ -489,8 +561,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '畢業典禮超熱門勵志神曲，緊握在手上（5字歌名）',
-    lyricPrompt: '最初的夢想緊握在手上，最想要去的地方，怎麼能在半路就返航……',
-    lyricAnswer: '最初的夢想絕對會到達，實現了真的渴望，才能夠算到過了天堂'
+    previewStartSec: 0,
+    previewCutSec: 10.6,
+    lyricPrompt: '把眼淚種在心上，會開出勇敢的花',
+    lyricAnswer: '可以在疲憊的時光，閉上眼睛聞到一種芬芳',
+    fullChorus: '把眼淚種在心上會開出勇敢的花，可以在疲憊的時光閉上眼睛聞到一種芬芳，就像好好睡了一夜直到天亮'
   },
   {
     id: 'c26',
@@ -507,8 +582,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: '台北超有名馬路入歌，飆高音必點搖滾神曲（7字歌名）',
-    lyricPrompt: '忠孝東路走九遍，腳底下踏著曾經你我的點點……',
-    lyricAnswer: '我從日走到夜，心從灰跳到黑，我多想跳上車子離開傷心的台北'
+    previewStartSec: 0,
+    previewCutSec: 14,
+    lyricPrompt: '看著一份愛，有頭無尾，你有什麼感覺',
+    lyricAnswer: '耳聽見的每首歌曲，都有我的悲，眼看見的每個昨天，都有你的美',
+    fullChorus: '看著一份愛有頭無尾，你有什麼感覺；耳聽見的每首歌曲都有我的悲，眼看見的每個昨天都有你的美'
   },
   {
     id: 'c27',
@@ -525,8 +603,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: '「Baby 你就是我的＿＿」，副歌超高音考驗肺活量（2字）',
-    lyricPrompt: 'Baby 你就是我的唯一，兩個世界都變形，回去談何容易……',
-    lyricAnswer: '確定你就是我的唯一，獨自對著電話說我愛你，我真的愛你'
+    previewStartSec: 0,
+    previewCutSec: 15.5,
+    lyricPrompt: 'Baby 你就是我的唯一，兩個世界都變形，回去談何容易',
+    lyricAnswer: '確定你就是我的唯一，獨自對著電話說我愛你，我真的愛你',
+    fullChorus: 'Baby 你就是我的唯一，兩個世界都變形回去談何容易；確定你就是我的唯一，獨自對著電話說我愛你我真的愛你'
   },
   {
     id: 'c28',
@@ -543,8 +624,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 45,
     hint: '金曲歌王最具代表性的動人金曲（5字歌名）',
-    lyricPrompt: '你是我的眼，帶我領略四季的變換……',
-    lyricAnswer: '你是我的眼，帶我穿越擁擠的人潮'
+    previewStartSec: 0,
+    previewCutSec: 16.4,
+    lyricPrompt: '如果我能看得見，就能駕車帶你到處遨遊，就能驚喜的從背後給你一個擁抱',
+    lyricAnswer: '如果我能看得見，生命也許完全不同',
+    fullChorus: '如果我能看得見，就能駕車帶你到處遨遊，就能驚喜的從背後給你一個擁抱；如果我能看得見，生命也許完全不同'
   },
 
   // --- 抖音／流行新歌（小孩與年輕主場 12 首） ---
@@ -563,26 +647,32 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 54,
     hint: '引爆全民挑戰「16 蹲」的洗腦舞曲！（5字歌名）',
-    lyricPrompt: '現在是星期五晚上……',
-    lyricAnswer: 'Gimme Energy! 週五晚上不要回家（準備好16蹲！）'
+    previewStartSec: 0,
+    previewCutSec: 5.5,
+    lyricPrompt: '現在是星期五晚上',
+    lyricAnswer: '現在是星期五晚上',
+    fullChorus: '現在是星期五晚上，跟朋友裝什麼迷離，準備好16蹲！'
   },
   {
     id: 'm2',
-    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/19/31/2e/19312e5e-3fcb-c59c-fe35-6fe431bfad67/mzaf_14325981858551569708.plus.aac.p.m4a',
-    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/98/fc/97/98fc9712-1d85-708c-fe22-35734176f445/5054197969614.jpg/300x300bb.jpg',
+    previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9d/82/4d/9d824db9-ec9d-536b-6a71-a4ccd84f17c2/mzaf_10697347728632727496.plus.aac.p.m4a',
+    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/36/34/a1/3634a127-665f-3f32-3e4f-92d01d7f49f3/20UMGIM73513.rgb.jpg/300x300bb.jpg',
     era: 'modern',
-    ageGroup: 'youth',
-    vibe: 'male',
+    ageGroup: 'parent',
+    vibe: 'female',
     eraLabel: '🔥 抖音／流行新歌',
-    title: '浪子回頭',
-    artist: '茄子蛋',
-    year: '2017',
-    ytId: 'x3bDhtuC5yk',
+    title: '愛你',
+    artist: '王心凌',
+    year: '2004',
+    ytId: '',
     introStart: 4,
     chorusStart: 62,
-    hint: '破億點閱台語搖滾神曲，「看你緣投」（4字歌名）',
-    lyricPrompt: '菸一支一支一支的點，酒一杯一杯一杯的乾……',
-    lyricAnswer: '請你要體諒我，我酒量不好賣給我衝康'
+    hint: '甜心教主超洗腦經典舞曲，乘風破浪翻紅全民跟著跳（2字歌名）',
+    previewStartSec: 0,
+    previewCutSec: 9,
+    lyricPrompt: 'Oh baby 情話多說一點，想我就多看一眼，表現多一點點，讓我能真的看見',
+    lyricAnswer: 'Oh bye 少說一點，想陪你不只一天，多一點，讓我心甘情願愛你',
+    fullChorus: 'Oh baby 情話多說一點，想我就多看一眼，表現多一點點讓我能真的看見；Oh bye 少說一點，想陪你不只一天，多一點讓我心甘情願愛你'
   },
   {
     id: 'm3',
@@ -599,8 +689,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 55,
     hint: '電影《月老》超紅主題曲，KTV 排行霸榜神曲（4字歌名）',
-    lyricPrompt: '如果可以，我想和妳回到那天相遇……',
-    lyricAnswer: '讓時間停止，那一場雨'
+    previewStartSec: 7.2,
+    previewCutSec: 14.8,
+    lyricPrompt: '如果可以，我想和妳回到那天相遇',
+    lyricAnswer: '讓時間停止，那一場雨',
+    fullChorus: '如果可以，我想和妳回到那天相遇，讓時間停止那一場雨，只想擁抱妳在身邊的證據，吻妳的呼吸'
   },
   {
     id: 'm4',
@@ -617,8 +710,11 @@ export const BUILTIN_SONGS = [
     introStart: 4,
     chorusStart: 66,
     hint: '金馬金曲雙料年度歌曲，電影同名抒情金曲（8字歌名）',
-    lyricPrompt: '刻在我心底的名字，忘記了時間這回事……',
-    lyricAnswer: '於是謊言說了一次就一輩子'
+    previewStartSec: 0,
+    previewCutSec: 14.8,
+    lyricPrompt: '尋找你，茫茫人海卻又想起你',
+    lyricAnswer: '好不容易離開思念的軌跡，回憶將我聯繫到過去',
+    fullChorus: '尋找你茫茫人海卻又想起你，好不容易離開思念的軌跡，回憶將我聯繫到過去'
   },
   {
     id: 'm5',
@@ -635,8 +731,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 52,
     hint: '超人氣樂團破千萬點閱代表作，吉他一刷大家都會唱（7字）',
-    lyricPrompt: '我會披星戴月的想你，我會奮不顧身的前進……',
-    lyricAnswer: '遠方煙火越來越唏噓，凝視前方身後的距離'
+    previewStartSec: 0,
+    previewCutSec: 10.6,
+    lyricPrompt: '我會披星戴月的想你，我會奮不顧身的前進',
+    lyricAnswer: '遠方煙火越來越唏噓，凝視前方身後的距離',
+    fullChorus: '我會披星戴月的想你，我會奮不顧身的前進，遠方煙火越來越唏噓，凝視前方身後的距離'
   },
   {
     id: 'm6',
@@ -653,8 +752,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 52,
     hint: '國小生與年輕人幾乎人人會唱的「兒歌界國歌」（3字歌名）',
-    lyricPrompt: '愛你孤身走暗巷，愛你不跪的模樣……',
-    lyricAnswer: '愛你對峙過絕望，不肯哭一場'
+    previewStartSec: 0,
+    previewCutSec: 14.8,
+    lyricPrompt: '他們說，要帶著光，馴服每一頭怪獸',
+    lyricAnswer: '他們說，要縫好你的傷，沒有人愛小丑',
+    fullChorus: '他們說要帶著光馴服每一頭怪獸，他們說要縫好你的傷沒有人愛小丑，為何孤獨不可光榮'
   },
   {
     id: 'm7',
@@ -671,8 +773,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 58,
     hint: '周董破 2 億點閱超甜神曲，塞納河畔左岸的咖啡（4字歌名）',
-    lyricPrompt: '親愛的，愛上你，從那天起……',
-    lyricAnswer: '甜蜜的很輕易'
+    previewStartSec: 10.2,
+    previewCutSec: 18.3,
+    lyricPrompt: '塞納河畔，左岸的咖啡，我手一杯，品嚐你的美',
+    lyricAnswer: '留下唇印的嘴，花店玫瑰，名字寫錯誰',
+    fullChorus: '塞納河畔左岸的咖啡，我手一杯品嚐你的美，留下唇印的嘴；花店玫瑰名字寫錯誰，告白氣球風吹到對街'
   },
   {
     id: 'm8',
@@ -689,8 +794,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 55,
     hint: '開頭有蟲鳴聲，叫大家「回家吧，回到最初的美好」（2字）',
-    lyricPrompt: '還記得你說家是唯一的城堡，隨著稻香河流繼續奔跑……',
-    lyricAnswer: '微微笑，小時候的夢我知道'
+    previewStartSec: 10.5,
+    previewCutSec: 16.6,
+    lyricPrompt: '還記得你說家是唯一的城堡，隨著稻香河流繼續奔跑',
+    lyricAnswer: '微微笑，小時候的夢我知道',
+    fullChorus: '還記得你說家是唯一的城堡，隨著稻香河流繼續奔跑，微微笑小時候的夢我知道；不要哭讓螢火蟲帶著你逃跑'
   },
   {
     id: 'm9',
@@ -707,8 +815,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 42,
     hint: '短影音超級爆紅甜蜜情歌，用一種酸甜沾醬形容微笑（4字）',
-    lyricPrompt: '你淺淺的微笑就像烏梅子醬……',
-    lyricAnswer: '我嚐了你嘴角留唇膏薄荷味道'
+    previewStartSec: 0,
+    previewCutSec: 11.7,
+    lyricPrompt: '你淺淺的微笑就像烏梅子醬，我嚐了你嘴角唇膏薄荷味道',
+    lyricAnswer: '是甜甜的愛情，來的這麼確定',
+    fullChorus: '你淺淺的微笑就像烏梅子醬，我嚐了你嘴角唇膏薄荷味道，是甜甜的愛情來的這麼確定，因為你每個害羞的反應'
   },
   {
     id: 'm10',
@@ -725,8 +836,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 30,
     hint: '迷因界神曲！開頭「Super Idol 的笑容都沒你的甜」',
-    lyricPrompt: 'Super Idol 的笑容，都沒你的甜……',
-    lyricAnswer: '八月正午的陽光，都沒你耀眼'
+    previewStartSec: 5.5,
+    previewCutSec: 11.7,
+    lyricPrompt: 'Super Idol 的笑容，都沒你的甜',
+    lyricAnswer: '八月正午的陽光，都沒你耀眼',
+    fullChorus: 'Super Idol 的笑容都沒你的甜，八月正午的陽光都沒你耀眼，熱愛105度的你，滴滴清純的蒸餾水'
   },
   {
     id: 'm11',
@@ -743,8 +857,11 @@ export const BUILTIN_SONGS = [
     introStart: 2,
     chorusStart: 25,
     hint: '抖音超洗腦萌歌，大人小孩一聽都會「喵喵喵」（3字歌名）',
-    lyricPrompt: '我們一起學貓叫，一起喵喵喵喵喵……',
-    lyricAnswer: '在你面前撒個嬌，哎呦喵喵喵喵喵'
+    previewStartSec: 0,
+    previewCutSec: 11.9,
+    lyricPrompt: '你對我多重要，我想你比我更知道，你就是我的女主角',
+    lyricAnswer: '有時候我懶得像隻貓，脾氣不好時又張牙舞爪',
+    fullChorus: '你對我多重要，我想你比我更知道，你就是我的女主角；有時候我懶得像隻貓，脾氣不好時又張牙舞爪'
   },
   {
     id: 'm12',
@@ -761,8 +878,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 42,
     hint: '近期短影音洗腦排行冠軍，用遊樂設施形容感情起伏（3字）',
-    lyricPrompt: 'Baby 我們的感情好像跳樓機……',
-    lyricAnswer: '讓我突然地升空又急速落地'
+    previewStartSec: 0,
+    previewCutSec: 13,
+    lyricPrompt: '它會看見嗎，自己只有我能看的模樣',
+    lyricAnswer: '你反正不會再擔心，我隱隱作痛的心臟',
+    fullChorus: '它會看見嗎自己只有我能看的模樣，你反正不會再擔心我隱隱作痛的心臟，好像遇到你才對自由嚮往'
   },
   {
     id: 'm13',
@@ -779,8 +899,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '破 2 億點閱情歌王子出道神曲（6字歌名）',
-    lyricPrompt: '以後別做朋友，朋友不能牽手……',
-    lyricAnswer: '想愛你的衝動，我只能笑著帶過'
+    previewStartSec: 0,
+    previewCutSec: 10,
+    lyricPrompt: '牽你往未來飛，遇見對的人錯過交叉點',
+    lyricAnswer: '明明你就已經站在我面前，我卻不斷揮手說再見',
+    fullChorus: '牽你往未來飛，遇見對的人錯過交叉點，明明你就已經站在我面前，我卻不斷揮手說再見；以後別做朋友'
   },
   {
     id: 'm14',
@@ -797,8 +920,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '星光大道傳奇迷幻唱腔代表作，「我沒有＿＿，我何必＿＿」（2字）',
-    lyricPrompt: '我沒有說謊，我何必說謊……',
-    lyricAnswer: '你懂我的，我對你從來就不會假裝'
+    previewStartSec: 0,
+    previewCutSec: 11.7,
+    lyricPrompt: '我沒有什麼陰影魔障，你千萬不要放在心上',
+    lyricAnswer: '我又不脆弱，何況那算什麼傷',
+    fullChorus: '我沒有什麼陰影魔障，你千萬不要放在心上，我又不脆弱何況那算什麼傷，反正愛情不就都這樣'
   },
   {
     id: 'm15',
@@ -815,8 +941,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '告五人 KTV 霸榜抒情金曲，「三番故里」（9字歌名）',
-    lyricPrompt: '而我愛你，而愛無法撐起……',
-    lyricAnswer: '我忘記了，忘記了我們怎麼開始'
+    previewStartSec: 0,
+    previewCutSec: 12.4,
+    lyricPrompt: '而我，在這座城市遺失了你，順便遺失了自己',
+    lyricAnswer: '以為荒唐到底會有結局',
+    fullChorus: '而我在這座城市遺失了你，順便遺失了自己，以為荒唐到底會有結局；而我在這座城市失去了你'
   },
   {
     id: 'm16',
@@ -833,8 +962,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '超紅穿越台劇片尾曲，三個字重複講三次！（9字歌名）',
-    lyricPrompt: '想見你只想見你，未來過去，我只想見你……',
-    lyricAnswer: '穿越了千個萬個，時間線裡，人海裡相依'
+    previewStartSec: 0,
+    previewCutSec: 18.1,
+    lyricPrompt: '失去你的風景，像座廢墟，像失落文明，能否一場奇蹟，一線生機，能不能有再一次相遇',
+    lyricAnswer: '想見你，只想見你，未來過去，我只想見你',
+    fullChorus: '失去你的風景像座廢墟像失落文明，能否一場奇蹟一線生機，能不能有再一次相遇；想見你只想見你，未來過去我只想見你'
   },
   {
     id: 'm17',
@@ -851,8 +983,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 35,
     hint: '電影《當男人戀愛時》超洗腦台語舞曲，「啥款！」',
-    lyricPrompt: '愛情你比我想的閣較偉大，你予我這世人最後的期待……',
-    lyricAnswer: '你是我的未來，希望你會了解，雖然我這個人沒什麼好愛'
+    previewStartSec: 0,
+    previewCutSec: 10.8,
+    lyricPrompt: '每一次你的關心和叮嚀，都讓我沒辦法分心',
+    lyricAnswer: '我用我的真情來證明，我是永遠不後悔',
+    fullChorus: '每一次你的關心和叮嚀都讓我沒辦法分心，我用我的真情來證明我是永遠不後悔'
   },
   {
     id: 'm18',
@@ -869,8 +1004,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '周董最經典中國風，「天青色等煙雨，而我在等你」（3字）',
-    lyricPrompt: '天青色等煙雨，而我在等你……',
-    lyricAnswer: '炊煙裊裊昇起，隔江千萬里'
+    previewStartSec: 12.6,
+    previewCutSec: 18.5,
+    lyricPrompt: '天青色等煙雨，而我在等你',
+    lyricAnswer: '炊煙裊裊昇起，隔江千萬里',
+    fullChorus: '天青色等煙雨而我在等你，炊煙裊裊昇起隔江千萬里，在瓶底書漢隸仿前朝的飄逸'
   },
   {
     id: 'm19',
@@ -887,8 +1025,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '天生歌姬破億電影催淚神曲（5字歌名）',
-    lyricPrompt: '有一種悲傷，是你的名字停留在我的過往……',
-    lyricAnswer: '陪伴我呼吸，決定我微笑模樣，無法遺忘'
+    previewStartSec: 0,
+    previewCutSec: 12.2,
+    lyricPrompt: '有一種悲傷，是你義無反顧，讓愛成為我身上的光',
+    lyricAnswer: '給我溫暖，卻不准我遺忘',
+    fullChorus: '有一種悲傷是你義無反顧，讓愛成為我身上的光，給我溫暖卻不准我遺忘'
   },
   {
     id: 'm20',
@@ -905,8 +1046,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 35,
     hint: '金曲年度歌曲，《花甲男孩轉大人》超暖主題曲（2字）',
-    lyricPrompt: '看魚仔在那游來游去，游來游去……',
-    lyricAnswer: '我對你想來想去，想來想去'
+    previewStartSec: 0,
+    previewCutSec: 10.8,
+    lyricPrompt: '想像著生活風平浪靜，打開了窗戶突然想起',
+    lyricAnswer: '你在的世界，會不會很靠近水星',
+    fullChorus: '想像著生活風平浪靜，打開了窗戶突然想起，你在的世界會不會很靠近水星；看魚仔在那游來游去'
   },
   {
     id: 'm21',
@@ -923,8 +1067,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '鐵肺天后代表作，「陽光下的＿＿是彩色的」（2字歌名）',
-    lyricPrompt: '美麗的泡沫，雖然一剎花火……',
-    lyricAnswer: '你所有承諾，雖然都太脆弱'
+    previewStartSec: 0,
+    previewCutSec: 12.7,
+    lyricPrompt: '雖然一剎花火，你所有承諾，雖然都太脆弱',
+    lyricAnswer: '但愛像泡沫，如果能夠看破，有什麼難過',
+    fullChorus: '雖然一剎花火，你所有承諾雖然都太脆弱，但愛像泡沫如果能夠看破有什麼難過'
   },
   {
     id: 'm22',
@@ -941,8 +1088,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 40,
     hint: '華語 YouTube 最快破 2 億點閱宇宙級神曲（4字）',
-    lyricPrompt: '緣分讓我們在亂世以外，命運卻要我們危難中相愛……',
-    lyricAnswer: '也許未來遙遠在光年之外，我願守候未知裡為你等待'
+    previewStartSec: 0,
+    previewCutSec: 10.8,
+    lyricPrompt: '我沒想到，為了你我能瘋狂到，山崩海嘯，沒有你根本不想逃',
+    lyricAnswer: '我的大腦，為了你已經瘋狂到，脈搏心跳，沒有你根本不重要',
+    fullChorus: '我沒想到為了你我能瘋狂到山崩海嘯沒有你根本不想逃；我的大腦為了你已經瘋狂到脈搏心跳沒有你根本不重要'
   },
   {
     id: 'm23',
@@ -959,8 +1109,11 @@ export const BUILTIN_SONGS = [
     introStart: 0,
     chorusStart: 35,
     hint: '校園與婚禮超夯木吉他告白神曲（11字歌名）',
-    lyricPrompt: '不是因為天氣晴朗才愛你，不是因為看見星星才想你……',
-    lyricAnswer: '不是因為剛好沒有別的事，才一直一直一直在腦海裡複習'
+    previewStartSec: 0,
+    previewCutSec: 11.3,
+    lyricPrompt: '不是因為天氣晴朗才愛你，不是因為看見星星才想你',
+    lyricAnswer: '不是因為剛好沒有別的事，才一直一直一直在腦海裡複習',
+    fullChorus: '不是因為天氣晴朗才愛你，不是因為看見星星才想你，不是因為剛好沒有別的事，才一直一直一直在腦海裡複習'
   }
 ];
 

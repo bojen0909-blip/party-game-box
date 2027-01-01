@@ -23,8 +23,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2015',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/c4/06/87c40661-1f9e-83ce-261f-dadd787ec9b9/mzaf_14843794054582554985.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/69/87/7f/69877fbc-cd2c-bb9b-2397-5f3ed14a04a8/Hebe_Little_Happiness_1400.jpg/300x300bb.jpg',
-    lyricPrompt: '原來你是我最想留住的幸運，原來我們和愛情曾經靠得那麼近……',
-    lyricAnswer: '那為我對抗世界的決定，那陪我淋的雨'
+    previewStartSec: 0,
+    previewCutSec: 16.3,
+    lyricPrompt: '離別了才覺得刻骨銘心，為什麼沒有發現，遇見了你，是生命最好的事情',
+    lyricAnswer: '也許當時忙著微笑和哭泣，忙著追逐天空中的流星',
+    fullChorus: '離別了才覺得刻骨銘心，為什麼沒有發現遇見了你，是生命最好的事情；也許當時忙著微笑和哭泣，忙著追逐天空中的流星'
   },
   {
     id: 'k2',
@@ -35,8 +38,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2003',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/d1/7f/31d17fc7-c481-1e6a-0c62-89f144485e51/mzaf_5253302025997676411.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/56/e6/66/56e6661d-e570-782f-fbc8-e7b12e38f1a7/EEG3035V1-_-.jpg/300x300bb.jpg',
-    lyricPrompt: '十年之前，我不認識你，你不屬於我……',
-    lyricAnswer: '我們還是一樣，陪在一個陌生人左右'
+    previewStartSec: 14.8,
+    previewCutSec: 21.7,
+    lyricPrompt: '十年之前，我不認識你，你不屬於我',
+    lyricAnswer: '我們還是一樣，陪在一個陌生人左右',
+    fullChorus: '懷抱既然不能逗留，何不在離開的時候，一邊享受一邊淚流；十年之前我不認識你，你不屬於我，我們還是一樣陪在一個陌生人左右'
   },
   {
     id: 'k3',
@@ -47,8 +53,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2008',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/80/aa/a2/80aaa2ca-171a-b74b-72de-81fcc8cdec0f/mzaf_2062386005950218021.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music69/v4/fd/ba/9e/fdba9e89-6336-d3e4-ee00-94184f9a5c2c/BD0016-_-.jpg/300x300bb.jpg',
-    lyricPrompt: '突然好想你，你會在哪裡……',
-    lyricAnswer: '過得快樂或委屈'
+    previewStartSec: 0,
+    previewCutSec: 14.1,
+    lyricPrompt: '突然好想你，你會在哪裡，過得快樂或委屈',
+    lyricAnswer: '突然好想你，突然鋒利的回憶，突然模糊的眼睛',
+    fullChorus: '突然好想你，你會在哪裡，過得快樂或委屈；突然好想你，突然鋒利的回憶，突然模糊的眼睛'
   },
   {
     id: 'k4',
@@ -59,8 +68,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2004',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/97/db/2b97db0a-0788-9a4c-9497-04562a6f02ec/mzaf_17970691770831062201.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d9/e6/fb/d9e6fb64-51bb-f91e-f7e7-0d4969f898a5/884977313550.jpg/300x300bb.jpg',
-    lyricPrompt: '終於看開愛回不來，而你總是太晚明白……',
-    lyricAnswer: '最後才把話說開，哭著求我留下來'
+    previewStartSec: 0,
+    previewCutSec: 14.2,
+    lyricPrompt: '你累積給的傷害，我是真的很難釋懷，終於看開愛回不來，而你總是太晚明白',
+    lyricAnswer: '最後才把話說開，哭著求我留下來',
+    fullChorus: '終於看開愛回不來，而你總是太晚明白，最後才把話說開，哭著求我留下來；終於看開愛回不來，我們面前太多阻礙'
   },
   {
     id: 'k5',
@@ -71,8 +83,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '1994',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/66/f4/6d66f463-1f42-b6e2-4c2a-f51cefe3778a/mzaf_1247458664458442695.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/98/fd/e8/98fde8f3-1ff6-d037-6053-b051461468ce/886444716215.jpg/300x300bb.jpg',
-    lyricPrompt: '答應我你從此不在深夜裡徘徊……',
-    lyricAnswer: '不要輕易嘗試放縱的滋味'
+    previewStartSec: 0,
+    previewCutSec: 14.1,
+    lyricPrompt: '無論結局是喜是悲，走過千山萬水，在我心裡你永遠是那麼美',
+    lyricAnswer: '既然愛了，就不後悔，再多的苦我也願意背',
+    fullChorus: '無論結局是喜是悲，走過千山萬水，在我心裡你永遠是那麼美；既然愛了就不後悔，再多的苦我也願意背'
   },
   {
     id: 'k6',
@@ -83,8 +98,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2003',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/20/d0/e7/20d0e7db-9c12-795a-d738-2fc3dde4ac9a/mzaf_10317517925583301645.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/45/8a/e4/458ae484-dc8b-5683-ce04-8d2948346462/JAY.jpg/300x300bb.jpg',
-    lyricPrompt: '刮風這天，我試過握著你手，但偏偏雨漸漸大到我看你不見……',
-    lyricAnswer: '還要多久，我才能在妳身邊'
+    previewStartSec: 0,
+    previewCutSec: 11.4,
+    lyricPrompt: '吹著前奏望著天空，我想起花瓣試著掉落',
+    lyricAnswer: '為你翹課的那一天，花落的那一天，教室的那一間，我怎麼看不見',
+    fullChorus: '吹著前奏望著天空，我想起花瓣試著掉落；為你翹課的那一天，花落的那一天，教室的那一間我怎麼看不見，消失的下雨天，我好想再淋一遍'
   },
   {
     id: 'k7',
@@ -95,8 +113,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '2013',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/27/bd/2c27bdb9-cfed-0c51-33c7-c92b1bfd4f87/mzaf_14472512472316297311.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/86/80/48/86804834-eb90-62a1-2170-cd96f9963cac/4711099729722.jpg/300x300bb.jpg',
-    lyricPrompt: '修煉愛情的心酸，學會放好以前的渴望……',
-    lyricAnswer: '我們那些信仰，要忘記多難'
+    previewStartSec: 0,
+    previewCutSec: 8.3,
+    lyricPrompt: '修煉愛情的心酸，學會放好以前的渴望',
+    lyricAnswer: '我們那些信仰，要忘記多難',
+    fullChorus: '修煉愛情的心酸，學會放好以前的渴望，我們那些信仰要忘記多難；遠距離的欣賞，近距離的迷惘，誰說太陽會找到月亮'
   },
   {
     id: 'k8',
@@ -107,8 +128,11 @@ export const CHORUS_EXTRA_SONGS = [
     year: '1996',
     previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c0/2a/fc/c02afc57-0454-dc98-9b3c-c1c89d387d70/mzaf_610637912954967285.plus.aac.p.m4a',
     artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/39/46/e53946f6-3356-0c27-0cb9-5e7a265edb95/4715202200283.jpg/300x300bb.jpg',
-    lyricPrompt: '原來你什麼都不想要，我不要你的承諾，不要你的永遠……',
-    lyricAnswer: '只要你真真切切愛我一遍'
+    previewStartSec: 0,
+    previewCutSec: 12.8,
+    lyricPrompt: '給我一輩子的驕傲，原來你什麼都不想要',
+    lyricAnswer: '我不要你的呵護，你的玫瑰，只要你好好久久愛我一遍',
+    fullChorus: '原來你什麼都不想要，我不要你的呵護你的玫瑰，只要你好好久久愛我一遍，就算虛榮也好，貪心也好'
   }
 ];
 
@@ -301,7 +325,7 @@ export function initChorusGame(hostApi) {
   const state = {
     room: null,
     filter: 'all', // all | classic | modern | custom
-    cutSeconds: 8, // 5 | 8 | 12 | 0 (0 = 手動 DJ 切歌)
+    cutSeconds: 'smart', // 'smart' (精準卡點) | 5 | 8 | 12 | 0 (手動 DJ 切歌)
     singLimit: 15, // 10 | 15 | 0 (0 = 不限時)
     judgeMode: 'judge', // judge | auto
     blindMode: false,
@@ -602,13 +626,41 @@ export function initChorusGame(hostApi) {
     }, 1000);
   }
 
-  function triggerChorusCutOff(manual = false) {
+  function getSongStartSec(song) {
+    if (!song) return 0;
+    if (Number.isFinite(Number(song.previewStartSec))) return Math.max(0, Number(song.previewStartSec));
+    if (Number.isFinite(Number(song.startSec))) return Math.max(0, Number(song.startSec));
+    return 0;
+  }
+
+  function getSongCutInfo(song) {
+    const startSec = getSongStartSec(song);
+    if (state.cutSeconds === 'smart') {
+      const cutSec = Number(song?.previewCutSec);
+      if (Number.isFinite(cutSec) && cutSec > startSec + 1.5) {
+        return { startSec, endSec: cutSec, durationSec: cutSec - startSec, isSmart: true };
+      }
+      return { startSec, endSec: null, durationSec: 8, isSmart: false };
+    }
+    const fixed = Number(state.cutSeconds) || 0;
+    return {
+      startSec,
+      endSec: fixed > 0 ? startSec + fixed : null,
+      durationSec: fixed,
+      isSmart: false
+    };
+  }
+
+  function triggerChorusCutOff(manual = false, exactStopSec = null) {
     const song = currentSong();
     const audio = state.audioEl;
-    if (audio && Number.isFinite(audio.currentTime) && audio.currentTime > 0.2) {
+    if (Number.isFinite(exactStopSec) && exactStopSec > 0) {
+      state.stoppedAt = exactStopSec;
+    } else if (audio && Number.isFinite(audio.currentTime) && audio.currentTime > 0.2) {
       state.stoppedAt = audio.currentTime;
     } else if (!state.stoppedAt) {
-      state.stoppedAt = (Number(song?.startSec) || 0) + (state.cutSeconds > 0 ? state.cutSeconds : 5);
+      const info = getSongCutInfo(song);
+      state.stoppedAt = info.endSec ?? (info.startSec + (info.durationSec > 0 ? info.durationSec : 5));
     }
     stopAudioOnly();
     soundFX.timeUp();
@@ -617,15 +669,15 @@ export function initChorusGame(hostApi) {
     state.answerShown = false;
     render();
     startSingCountdown();
-    showToast(manual ? '✋ 手動切歌！換你接唱下一句！' : '🚨 音樂驟停！換你接唱下一句！');
+    showToast(manual ? '✋ 手動切歌！換你接唱下一句！' : '🎯 唱完這句驟停！換你接唱下一句！');
   }
 
-  function playTrackSegment({ startSec = 0, durationSec = 8, kind = 'snippet', onAutoEnd = null }) {
+  function playTrackSegment({ startSec = 0, endSec = null, durationSec = 8, kind = 'snippet', onAutoEnd = null }) {
     const song = currentSong();
     if (!song?.previewUrl) {
       // 自訂純清唱／外接藍牙音響歌曲：直接切換到接唱倒數階段
       stopAudioOnly();
-      state.stoppedAt = Number(song?.startSec) || 0;
+      state.stoppedAt = getSongStartSec(song);
       state.phase = 'singing';
       state.promptShown = false;
       state.answerShown = false;
@@ -648,24 +700,47 @@ export function initChorusGame(hostApi) {
     if (statusEl) statusEl.textContent = '⏳ 正在載入高音質副歌原曲…';
 
     const begin = () => {
-      const totalDur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 29.8;
-      const safeStart = Math.max(0, Math.min(Math.max(0, totalDur - 1.5), reqStart));
-      const maxAvail = Math.max(1.5, totalDur - safeStart);
-      const actualDur = durationSec > 0 ? Math.min(durationSec, maxAvail) : Math.max(3, maxAvail);
+      const totalDur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 29.9;
+      const safeStart = Math.max(0, Math.min(Math.max(0, totalDur - 1.0), reqStart));
+      const hasFiniteTarget = Number.isFinite(endSec) && endSec > safeStart;
+      const isManualUnlimited = !hasFiniteTarget && (!Number.isFinite(durationSec) || durationSec <= 0);
+      const targetEnd = isManualUnlimited
+        ? totalDur
+        : hasFiniteTarget
+          ? Math.min(totalDur, Number(endSec))
+          : Math.min(totalDur, safeStart + Number(durationSec));
+      const actualDur = Math.max(1.0, targetEnd - safeStart);
+
       try { audio.currentTime = safeStart; } catch {}
-      const startTs = Date.now();
+      let finished = false;
+      const finishAtTarget = (useExactTarget = true) => {
+        if (finished) return;
+        finished = true;
+        const stopPos = useExactTarget ? targetEnd : (audio.currentTime || targetEnd);
+        if (onAutoEnd) {
+          onAutoEnd(stopPos);
+        } else {
+          stopAudioOnly();
+          const st = $('chorus-play-status');
+          if (st) st.textContent = kind === 'verify' ? '✅ 原曲對答案完畢！快給分吧！' : '🎵 片段播放完畢！';
+          renderAuxAudioButtons();
+        }
+      };
+
       const p = audio.play();
       const afterPlay = () => {
-        if (safeStart > 0 && Math.abs(audio.currentTime - safeStart) > 1.2) {
+        if (safeStart > 0 && Math.abs(audio.currentTime - safeStart) > 0.6) {
           try { audio.currentTime = safeStart; } catch {}
         }
         const barEl = $('chorus-progress-fill');
         const cdEl = $('chorus-cut-countdown');
         if (statusEl) {
           if (kind === 'snippet') {
-            statusEl.textContent = state.cutSeconds > 0
-              ? `🎶 副歌播放中！${actualDur.toFixed(0)} 秒後突然停歌…`
-              : '🎛️ 手動 DJ 播放中！覺得抓到點就按「就在這停！」';
+            statusEl.textContent = isManualUnlimited
+              ? '🎛️ 手動 DJ 播放中！覺得抓到點就按「就在這停！」'
+              : state.cutSeconds === 'smart'
+                ? `🎯 精準卡點播放中！唱完這句（${actualDur.toFixed(1)} 秒）自動驟停…`
+                : `🎶 副歌播放中！${actualDur.toFixed(1)} 秒後突然停歌…`;
           } else if (kind === 'replay') {
             statusEl.textContent = '🔁 重聽剛剛播放的副歌片段…';
           } else if (kind === 'verify') {
@@ -674,23 +749,30 @@ export function initChorusGame(hostApi) {
             statusEl.textContent = '🎉 播放完整 30 秒高潮大合唱！';
           }
         }
+
+        // 核心升級：以真實 audio.currentTime 每 35ms 監測精準停歌（不受緩衝與 seek 延遲影響！）
         state.progressTimer = setInterval(() => {
-          const elapsed = (Date.now() - startTs) / 1000;
+          if (finished || state.audioEl !== audio) return;
+          const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : safeStart;
+          const elapsed = Math.max(0, cur - safeStart);
           const pct = Math.min(100, (elapsed / actualDur) * 100);
           if (barEl) barEl.style.width = `${pct}%`;
-          if (cdEl) cdEl.textContent = `${Math.max(0, actualDur - elapsed).toFixed(1)} 秒`;
-        }, 70);
-
-        state.stopTimer = setTimeout(() => {
-          if (onAutoEnd) {
-            onAutoEnd();
-          } else {
-            stopAudioOnly();
-            const st = $('chorus-play-status');
-            if (st) st.textContent = kind === 'verify' ? '✅ 原曲對答案完畢！快給分吧！' : '🎵 片段播放完畢！';
-            renderAuxAudioButtons();
+          if (cdEl) {
+            cdEl.textContent = isManualUnlimited
+              ? `${elapsed.toFixed(1)} 秒`
+              : `${Math.max(0, targetEnd - cur).toFixed(1)} 秒`;
           }
-        }, actualDur * 1000);
+          if (!isManualUnlimited && (cur >= targetEnd - 0.03 || audio.ended)) {
+            finishAtTarget(true);
+          } else if (isManualUnlimited && audio.ended) {
+            finishAtTarget(false);
+          }
+        }, 35);
+
+        // 防卡死安全逾時（寬鬆緩衝 15 秒）
+        state.stopTimer = setTimeout(() => {
+          finishAtTarget(false);
+        }, (actualDur + 15) * 1000);
       };
 
       if (p && typeof p.then === 'function') {
@@ -1233,7 +1315,13 @@ export function initChorusGame(hostApi) {
     const hideSongTitle = state.blindMode && (state.phase === 'ready' || state.phase === 'playing');
     const customCount = getCustomSongCount();
 
-    const cutDesc = state.cutSeconds > 0 ? `${state.cutSeconds} 秒` : '手動 DJ';
+    const cutInfo = getSongCutInfo(song);
+    const cutDesc =
+      state.cutSeconds === 'smart'
+        ? (cutInfo.isSmart ? `精準卡點（${cutInfo.startSec.toFixed(1)}s → ${cutInfo.endSec.toFixed(1)}s）` : '固定 8 秒')
+        : Number(state.cutSeconds) > 0
+          ? `${state.cutSeconds} 秒`
+          : '手動 DJ';
     const songTitleText = hideSongTitle ? '🙈 盲唱神秘曲目（停歌後揭曉！）' : `${song.artist}《${song.title}》`;
     const songMetaText = hideSongTitle ? '專心聽副歌旋律，準備接唱下一句！' : `${song.eraLabel || '精選金曲'}・${song.year}`;
 
@@ -1244,10 +1332,16 @@ export function initChorusGame(hostApi) {
           <div class="chorus-challenger-pill">🎤 本輪接唱挑戰者：<strong>${escapeHtml(activePlayer.name)}</strong></div>
           <div class="chorus-song-badge">${escapeHtml(songMetaText)}</div>
           <div class="chorus-song-title">${escapeHtml(songTitleText)}</div>
-          <div class="chorus-counter">第 ${(state.songIdx % state.deck.length) + 1} / ${state.deck.length} 首・停歌設定：${escapeHtml(cutDesc)}${song.startSec ? `・從 ${song.startSec}s 起播` : ''}</div>
+          <div class="chorus-counter">第 ${(state.songIdx % state.deck.length) + 1} / ${state.deck.length} 首・停歌設定：${escapeHtml(cutDesc)}</div>
           <div class="chorus-main-actions">
             <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-chorus-start">
-              ${!song.previewUrl ? '🎤 開始接唱倒數（純清唱／外接音響）' : state.cutSeconds > 0 ? `▶️ 播一小段副歌（${state.cutSeconds} 秒後驟停！）` : '▶️ 開始播副歌（手動 DJ 隨時切停！）'}
+              ${!song.previewUrl
+                ? '🎤 開始接唱倒數（純清唱／外接音響）'
+                : state.cutSeconds === 'smart'
+                  ? (cutInfo.isSmart ? `🎯 播副歌精準卡點（${cutInfo.durationSec.toFixed(1)} 秒後句尾驟停！）` : '▶️ 播一小段副歌（8 秒後驟停！）')
+                  : Number(state.cutSeconds) > 0
+                    ? `▶️ 播一小段副歌（${state.cutSeconds} 秒後驟停！）`
+                    : '▶️ 開始播副歌（手動 DJ 隨時切停！）'}
             </button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <button type="button" class="btn btn-outline" id="btn-chorus-skip-song">⏭️ 換一首歌</button>
@@ -1267,7 +1361,7 @@ export function initChorusGame(hostApi) {
           <div class="chorus-progress-track"><div class="chorus-progress-fill" id="chorus-progress-fill"></div></div>
           <div class="chorus-play-meta">
             <span id="chorus-play-status">🎶 副歌播放中…</span>
-            <strong class="mono-accent" id="chorus-cut-countdown">${state.cutSeconds > 0 ? `${state.cutSeconds}.0 秒` : 'DJ 模式'}</strong>
+            <strong class="mono-accent" id="chorus-cut-countdown">${state.cutSeconds === 'smart' || Number(state.cutSeconds) > 0 ? `${cutInfo.durationSec.toFixed(1)} 秒` : 'DJ 模式'}</strong>
           </div>
           <button type="button" class="btn btn-danger btn-lg btn-block" id="btn-chorus-cut-now" style="margin-top:12px;">
             ✋ 就在這停！換你接唱！
@@ -1306,8 +1400,8 @@ export function initChorusGame(hostApi) {
             <button type="button" class="chip-btn" id="btn-chorus-toggle-answer">${state.answerShown ? '🙈 隱藏標準歌詞' : '🔐 展開標準歌詞（裁判用）'}</button>
           </div>
 
-          ${state.promptShown ? `<div class="chorus-lyric-box prompt"><strong>前一句引導詞：</strong>${escapeHtml(song.lyricPrompt)}</div>` : ''}
-          ${state.answerShown ? `<div class="chorus-lyric-box answer"><strong>✅ 標準接唱歌詞：</strong>${escapeHtml(song.lyricAnswer)}</div>` : ''}
+          ${state.promptShown ? `<div class="chorus-lyric-box prompt"><strong>剛剛播到的前一句：</strong>${escapeHtml(song.lyricPrompt)}</div>` : ''}
+          ${state.answerShown ? `<div class="chorus-lyric-box answer"><strong>✅ 緊接著要唱的下一句：</strong>${escapeHtml(song.lyricAnswer)}${state.cutSeconds !== 'smart' && song.fullChorus ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(30,27,75,0.28);font-size:0.86rem;"><strong>📜 本段完整副歌參考（手動／固定秒數對照用）：</strong>${escapeHtml(song.fullChorus)}</div><small style="display:block;margin-top:4px;opacity:0.82;">💡 建議按下上方「🔊 從停歌處播原曲對答案！」核對最精準！</small>` : ''}</div>` : ''}
 
           ${
             state.judgeMode === 'judge'
@@ -1425,9 +1519,10 @@ export function initChorusGame(hostApi) {
         <div class="chorus-setting-row">
           <span class="cs-label">✋ 停歌</span>
           <div class="cs-pills">
-            <button type="button" class="chip-btn ${state.cutSeconds === 5 ? 'accent-chip' : ''}" data-ccut="5">🔥 5秒地獄</button>
-            <button type="button" class="chip-btn ${state.cutSeconds === 8 ? 'accent-chip' : ''}" data-ccut="8">🎯 8秒標準</button>
-            <button type="button" class="chip-btn ${state.cutSeconds === 12 ? 'accent-chip' : ''}" data-ccut="12">💛 12秒佛心</button>
+            <button type="button" class="chip-btn ${state.cutSeconds === 'smart' ? 'accent-chip' : ''}" data-ccut="smart">🎯 精準卡點（推薦）</button>
+            <button type="button" class="chip-btn ${state.cutSeconds === 5 ? 'accent-chip' : ''}" data-ccut="5">🔥 5秒</button>
+            <button type="button" class="chip-btn ${state.cutSeconds === 8 ? 'accent-chip' : ''}" data-ccut="8">8秒</button>
+            <button type="button" class="chip-btn ${state.cutSeconds === 12 ? 'accent-chip' : ''}" data-ccut="12">12秒</button>
             <button type="button" class="chip-btn ${state.cutSeconds === 0 ? 'accent-chip' : ''}" data-ccut="0">🎛️ 手動DJ切歌</button>
           </div>
         </div>
@@ -1510,7 +1605,8 @@ export function initChorusGame(hostApi) {
     document.querySelectorAll('[data-ccut]').forEach((b) => {
       b.addEventListener('click', () => {
         soundFX.click();
-        state.cutSeconds = Number(b.dataset.ccut);
+        const v = b.dataset.ccut;
+        state.cutSeconds = v === 'smart' ? 'smart' : Number(v);
         render();
       });
     });
@@ -1544,17 +1640,19 @@ export function initChorusGame(hostApi) {
     $('btn-chorus-start')?.addEventListener('click', () => {
       const song = currentSong();
       if (!song.previewUrl) {
-        playTrackSegment({ startSec: 0, durationSec: 0, kind: 'snippet' });
+        playTrackSegment({ startSec: 0, endSec: null, durationSec: 0, kind: 'snippet' });
         return;
       }
+      const cutInfo = getSongCutInfo(song);
       state.phase = 'playing';
       state.stoppedAt = 0;
       render();
       playTrackSegment({
-        startSec: Number(song.startSec) || 0,
-        durationSec: state.cutSeconds,
+        startSec: cutInfo.startSec,
+        endSec: cutInfo.endSec,
+        durationSec: cutInfo.durationSec,
         kind: 'snippet',
-        onAutoEnd: () => triggerChorusCutOff(false)
+        onAutoEnd: (exactPos) => triggerChorusCutOff(false, exactPos)
       });
     });
     $('btn-chorus-skip-song')?.addEventListener('click', () => {
@@ -1583,9 +1681,9 @@ export function initChorusGame(hostApi) {
         return;
       }
       const song = currentSong();
-      const sStart = Number(song.startSec) || 0;
-      const dur = Math.max(2, (state.stoppedAt - sStart) || state.cutSeconds || 6);
-      playTrackSegment({ startSec: sStart, durationSec: dur, kind: 'replay' });
+      const sStart = getSongStartSec(song);
+      const endAt = state.stoppedAt > sStart + 0.5 ? state.stoppedAt : sStart + 6;
+      playTrackSegment({ startSec: sStart, endSec: endAt, durationSec: endAt - sStart, kind: 'replay' });
       renderAuxAudioButtons();
     });
     $('btn-chorus-verify')?.addEventListener('click', () => {
@@ -1595,8 +1693,10 @@ export function initChorusGame(hostApi) {
         renderAuxAudioButtons();
         return;
       }
-      const resumeAt = Math.max(0, state.stoppedAt || Number(currentSong().startSec) || 0);
-      playTrackSegment({ startSec: resumeAt, durationSec: 8, kind: 'verify' });
+      // 120ms 預捲避免 AAC 影格切換吃掉第一個字
+      const basePos = state.stoppedAt || getSongStartSec(currentSong());
+      const resumeAt = Math.max(0, basePos - 0.12);
+      playTrackSegment({ startSec: resumeAt, endSec: resumeAt + 8.5, durationSec: 8.5, kind: 'verify' });
       renderAuxAudioButtons();
     });
     $('btn-chorus-toggle-prompt')?.addEventListener('click', () => {
@@ -1648,9 +1748,10 @@ export function initChorusGame(hostApi) {
         if (btn) btn.textContent = '🔊 播原曲 30 秒全場大合唱';
         return;
       }
-      const sStart = Number(currentSong().startSec) || 0;
+      const sStart = getSongStartSec(currentSong());
       playTrackSegment({
         startSec: sStart,
+        endSec: null,
         durationSec: 30,
         kind: 'full',
         onAutoEnd: () => {
