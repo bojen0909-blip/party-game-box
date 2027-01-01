@@ -328,7 +328,7 @@ export function initChorusGame(hostApi) {
     cutSeconds: 'smart', // 'smart' (精準卡點) | 5 | 8 | 12 | 0 (手動 DJ 切歌)
     singLimit: 15, // 10 | 15 | 0 (0 = 不限時)
     judgeMode: 'both', // both (語音／打字＋裁判雙模式) | auto | judge
-    blindMode: false,
+    blindMode: true,
     players: [
       { name: '1 號挑戰者', score: 0 },
       { name: '2 號挑戰者', score: 0 },
