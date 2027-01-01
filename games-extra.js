@@ -997,7 +997,7 @@ export function initExtraGames(hostApi) {
     const all = getAllSongs();
     const customs = loadCustomSongs();
     const html = `
-      <p class="modal-sub">目前共有 <strong>${all.length}</strong> 首歌（內建 24 首 ＋ 手動自訂 ${customs.length} 首）。點歌名可直接切換到該首！</p>
+      <p class="modal-sub">目前共有 <strong>${all.length}</strong> 首歌（內建 ${BUILTIN_SONGS.length} 首 ＋ 手動自訂 ${customs.length} 首）。點歌名可直接切換到該首！</p>
       <div class="custom-words-list" style="max-height: 46dvh; overflow-y: auto;">
         ${all
           .map(

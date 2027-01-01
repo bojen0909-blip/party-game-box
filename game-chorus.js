@@ -1,6 +1,6 @@
 /**
  * 派對遊戲盒 v4.3 — 第 26 款遊戲：🎤 副歌接唱王
- * - 內建 32 首零版權封鎖 Apple iTunes 30 秒高音質原曲（24 首共用金曲 ＋ 8 首 KTV 必唱副歌神曲）
+ * - 內建 59 首零版權封鎖 Apple iTunes 30 秒高音質原曲（51 首共用金曲 ＋ 8 首 KTV 必唱副歌神曲）
  * - 支援「播一小段副歌 → 自動驟停／手動 DJ 切歌 → 指定挑戰者接唱下一句 → 唱對才得分」
  * - 停歌後支援：重聽剛剛副歌、從停歌處續播原曲對答案、偷看前一句引導詞、展開標準歌詞（裁判用）
  * - 雙判定模式：現場唱＋裁判給分（+2 / +1 / 0）＆ 電腦驗詞（zh-TW 語音收音／打字輸入 LCS 命中率）
@@ -480,7 +480,7 @@ export function initChorusGame(hostApi) {
   function rebuildDeck(seedOverride = null) {
     let pool = getFilteredPool();
     if (!pool.length) {
-      if (state.filter === 'custom') showToast('尚未加歌，先顯示全部 32 首金曲！');
+      if (state.filter === 'custom') showToast('尚未加歌，先顯示全部內建金曲！');
       pool = getAllChorusSongs();
     }
     state.deck = seedOverride !== null ? seededShuffle(pool, seedOverride, 77) : [...pool].sort(() => Math.random() - 0.5);
