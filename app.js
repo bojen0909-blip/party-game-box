@@ -43,6 +43,7 @@ import { initExtraGames } from './games-extra.js';
 import { initWanpaiGamesA } from './games-wanpai-a.js';
 import { initWanpaiGamesB } from './games-wanpai-b.js';
 import { initPunGame } from './game-pun.js';
+import { initChorusGame } from './game-chorus.js';
 import { initPartyToolbox } from './toolbox.js';
 
 const THEME_KEY = 'partybox_theme_v2';
@@ -321,7 +322,7 @@ function renderIosGuideHtml() {
       <img src="./icons/apple-touch-icon.png" alt="派對遊戲盒 App 圖示" />
       <div>
         <h4>把連結變成 iPhone 桌面專屬 App！</h4>
-        <p>免下載 App Store，加入主畫面後全螢幕運行、圖示超帥，而且開過一次斷網照樣玩 25 款遊戲！</p>
+        <p>免下載 App Store，加入主畫面後全螢幕運行、圖示超帥，而且開過一次斷網照樣玩 26 款遊戲！</p>
       </div>
     </div>
     <ol class="ios-steps">
@@ -1115,6 +1116,7 @@ let extraGamesController = null;
 let wanpaiAController = null;
 let wanpaiBController = null;
 let punGameController = null;
+let chorusGameController = null;
 let partyToolbox = null;
 let activeHomeCategory = 'all';
 
@@ -1123,6 +1125,7 @@ function switchView(viewId) {
   extraGamesController?.stopAllActivities();
   wanpaiAController?.stopAllActivities();
   wanpaiBController?.stopAllActivities();
+  chorusGameController?.stopAllActivities();
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === viewId));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1152,6 +1155,8 @@ function handleUniversalRoomJoin(rawCode, roundParam = 1) {
     enterGameById(decoded.gameId, { skipGuide: true });
     if (decoded.gameId === 'pun') {
       punGameController?.joinPartyRoom(decoded, roundParam);
+    } else if (decoded.gameId === 'chorus') {
+      chorusGameController?.joinPartyRoom(decoded, roundParam);
     } else if (wanpaiAController?.handlesGame(decoded.gameId)) {
       wanpaiAController.joinPartyRoom(decoded, roundParam);
     } else if (wanpaiBController?.handlesGame(decoded.gameId)) {
@@ -1277,7 +1282,7 @@ function initApp() {
   };
   window.addEventListener('pointerdown', unlockOnce, { passive: true });
 
-  // 啟動全部遊戲控制器與派對萬用工具箱（共 25 款遊戲！）
+  // 啟動全部遊戲控制器與派對萬用工具箱（共 26 款遊戲！）
   const sharedHostApi = {
     showToast,
     openQrModal,
@@ -1289,6 +1294,7 @@ function initApp() {
   wanpaiAController = initWanpaiGamesA(sharedHostApi);
   wanpaiBController = initWanpaiGamesB(sharedHostApi);
   punGameController = initPunGame(sharedHostApi);
+  chorusGameController = initChorusGame(sharedHostApi);
   partyToolbox = initPartyToolbox({ showToast, triggerConfetti });
 
   // 頂部導覽與快捷按鈕

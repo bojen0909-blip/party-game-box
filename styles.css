@@ -2090,3 +2090,183 @@ button {
 }
 .gs-val { min-width: 34px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--primary); }
 .gs-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+/* 🎤 第 26 款遊戲：副歌接唱王樣式 */
+.chorus-panel { margin-bottom: 14px; }
+.chorus-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.chorus-player-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.chorus-player-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.22), 0 6px 14px rgba(15, 23, 42, 0.12);
+  transform: translateY(-2px);
+}
+.cp-top { display: flex; align-items: center; gap: 6px; }
+.cp-top input {
+  width: 100%; min-width: 0; padding: 4px 6px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-weight: 800; font-size: 0.86rem; color: var(--text);
+}
+.cp-mic { font-size: 1.15rem; flex-shrink: 0; }
+.cp-score { margin-top: 6px; font-size: 1.15rem; font-weight: 900; color: var(--primary); text-align: right; }
+
+.chorus-stage-card {
+  margin-bottom: 14px;
+  padding: 20px 16px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, #1e1b4b, #312e81 55%, #4c1d95);
+  color: #f8fafc;
+  border: 2.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 32px rgba(30, 27, 75, 0.28);
+  text-align: center;
+}
+.chorus-stage-card.singing {
+  background: linear-gradient(145deg, #4c0519, #881337 55%, #be123c);
+  border-color: rgba(253, 224, 71, 0.72);
+}
+.chorus-stage-card.judged.perfect {
+  background: linear-gradient(145deg, #064e3b, #047857 55%, #059669);
+}
+.chorus-stage-card.judged.pass {
+  background: linear-gradient(145deg, #1e3a8a, #1d4ed8 55%, #2563eb);
+}
+.chorus-stage-card.judged.fail {
+  background: linear-gradient(145deg, #3f1d2e, #7f1d1d 60%, #991b1b);
+}
+.chorus-challenger-pill {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.92rem; margin-bottom: 10px;
+}
+.chorus-song-badge {
+  display: block; font-size: 0.84rem; color: #fde68a; font-weight: 800; margin-bottom: 4px;
+}
+.chorus-song-title {
+  font-size: clamp(1.22rem, 4.8vw, 1.65rem); font-weight: 900; line-height: 1.3; word-break: break-word;
+}
+.chorus-counter {
+  margin-top: 6px; font-size: 0.84rem; color: rgba(248, 250, 252, 0.78);
+}
+.chorus-main-actions {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 16px;
+}
+
+.chorus-wave {
+  height: 54px; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 12px;
+}
+.chorus-wave span {
+  width: 7px; height: 14px; border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8, #f472b6);
+  animation: chorusWaveBounce 0.85s ease-in-out infinite;
+}
+.chorus-wave span:nth-child(2n) { animation-delay: 0.16s; }
+.chorus-wave span:nth-child(3n) { animation-delay: 0.31s; }
+.chorus-wave span:nth-child(4n) { animation-delay: 0.48s; }
+@keyframes chorusWaveBounce {
+  0%, 100% { height: 12px; opacity: 0.75; }
+  50% { height: 48px; opacity: 1; }
+}
+.chorus-progress-track {
+  width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.2); margin-bottom: 8px;
+}
+.chorus-progress-fill {
+  width: 0%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #fde047, #fb7185);
+  transition: width 0.08s linear;
+}
+.chorus-play-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.chorus-sing-banner {
+  display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left;
+  padding: 12px 14px; border-radius: var(--radius-md);
+  background: rgba(254, 240, 138, 0.18); border: 2px solid #fde047;
+  animation: chorusPulse 1.1s ease-in-out infinite;
+}
+.chorus-sing-banner strong { display: block; font-size: 1.05rem; color: #fef08a; }
+.chorus-sing-banner small { display: block; font-size: 0.8rem; color: rgba(255, 255, 255, 0.86); }
+.chorus-mic-bounce { font-size: 2rem; flex-shrink: 0; }
+@keyframes chorusPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+
+.chorus-sing-timer-row {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 12px 0; font-size: 0.95rem;
+}
+.chorus-clock {
+  font-size: 1.55rem; font-weight: 900; color: #fde047; min-width: 68px;
+}
+.chorus-clock.urgent { color: #fecaca; animation: chorusPulse 0.55s ease-in-out infinite; }
+
+.chorus-aux-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0;
+}
+.chorus-aux-grid .chip-btn {
+  justify-content: center; text-align: center; white-space: normal; line-height: 1.3; padding: 8px 10px;
+}
+.chorus-lyric-box {
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px; text-align: left;
+  font-size: 0.95rem; line-height: 1.5; word-break: break-word;
+}
+.chorus-lyric-box.prompt {
+  background: rgba(255, 255, 255, 0.14); border: 1.5px solid rgba(255, 255, 255, 0.3); color: #f8fafc;
+}
+.chorus-lyric-box.answer {
+  background: rgba(254, 240, 138, 0.95); border: 2px solid #eab308; color: #1e1b4b;
+}
+
+.chorus-judge-panel, .chorus-auto-form {
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.3);
+}
+.chorus-judge-hint { font-size: 0.88rem; font-weight: 800; margin-bottom: 10px; color: #fef08a; }
+.chorus-judge-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.chorus-judge-grid .btn { padding: 12px 6px; font-size: 0.88rem; line-height: 1.35; }
+.chorus-auto-form .action-input { background: #ffffff; color: #0f172a; }
+
+.chorus-result-banner {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.chorus-result-banner strong { font-size: 1.15rem; }
+.chorus-result-banner span { font-size: 1rem; font-weight: 900; color: #fde047; }
+.chorus-match-box { margin-top: 10px; }
+.chorus-match-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.chorus-char-tile {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  font-weight: 900; font-size: 1rem; color: #ffffff;
+}
+.chorus-char-tile.hit { background: #22c55e; border: 2px solid #15803d; }
+.chorus-char-tile.miss { background: #ef4444; border: 2px solid #b91c1c; }
+.chorus-penalty-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(254, 226, 226, 0.96); color: #7f1d1d; border: 2px solid #ef4444; font-weight: 800;
+}
+
+.chorus-setting-row {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.cs-label { min-width: 58px; font-weight: 900; font-size: 0.88rem; padding-top: 5px; }
+.cs-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+
+@media (max-width: 480px) {
+  .chorus-aux-grid { grid-template-columns: 1fr; }
+  .chorus-judge-grid { grid-template-columns: 1fr; }
+}

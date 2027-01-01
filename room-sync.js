@@ -14,9 +14,9 @@ import {
 const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export const PARTY_CATEGORIES = [
-  { id: 'all', label: '🌟 全部 (25)' },
+  { id: 'all', label: '🌟 全部 (26)' },
   { id: 'deduction', label: '🕵️ 推理心機 (4)' },
-  { id: 'quiz', label: '🎵 猜謎搶答 (6)' },
+  { id: 'quiz', label: '🎵 猜謎搶答 (7)' },
   { id: 'creative', label: '😂 搞笑創作 (6)' },
   { id: 'action', label: '⚡ 反應動作 (5)' },
   { id: 'board', label: '🎲 數字桌遊 (4)' }
@@ -79,6 +79,21 @@ export const PARTY_GAMES = [
     maxPlayers: 16,
     defaultPlayers: 4,
     summary: '24 首無版權封鎖原曲盲聽搶答＋歌詞接力！老歌新歌各半、越播越長、猜出前防劇透鎖定！'
+  },
+  {
+    id: 'chorus',
+    prefix: 'CH',
+    category: 'quiz',
+    viewId: 'view-chorus',
+    emoji: '🎤',
+    title: '副歌接唱王',
+    badge: '播副歌驟停・唱對才得分',
+    playersHint: '1～16 人',
+    minPlayers: 1,
+    maxPlayers: 16,
+    defaultPlayers: 4,
+    summary: '先播一小段副歌後突然停歌，指定挑戰者接著唱下一句！支援手動 DJ 切歌、停歌處續播原曲驗收與語音／裁判給分，唱對才得分！',
+    isNew: true
   },
   {
     id: 'bingo',
@@ -392,7 +407,7 @@ export const PARTY_GAMES = [
 // 保留前 10 款順序不變以確保既有房號 100% 向下相容，新增 13 款接續編號（由唯一 2 碼前綴＋低 4 位校驗）
 const NON_UC_GAMES = [
   'music', 'sync', 'bomb', 'turtle', 'rhythm', 'never', 'meme', 'werewolf', 'avalon', 'emoji',
-  'bingo', 'price', 'dice', 'supply', 'taboo', 'reflex', 'wink', 'wave', 'draw', 'bluff', 'quip', 'anling', 'likely', 'pun'
+  'bingo', 'price', 'dice', 'supply', 'taboo', 'reflex', 'wink', 'wave', 'draw', 'bluff', 'quip', 'anling', 'likely', 'pun', 'chorus'
 ];
 
 const PREFIX_TO_GAME = {
@@ -420,7 +435,8 @@ const PREFIX_TO_GAME = {
   QP: 'quip',
   AL: 'anling',
   LK: 'likely',
-  PN: 'pun'
+  PN: 'pun',
+  CH: 'chorus'
 };
 
 /**
@@ -813,5 +829,16 @@ export const ALL_GAME_RULES = {
       '【查看提示／跳過／自創關卡】卡關可按「💡 查看提示」顯示第一個字，或按「⏭️ 跳過此關」先闖下一關！還能上傳 2 張相簿照片自創專屬諧音關卡考朋友！'
     ],
     tips: '💡 破關秘訣：把上格的物體名稱和下格的動作唸在一起，唸越快越容易瞬間笑出來秒解！'
+  },
+  chorus: {
+    title: '🎤 副歌接唱王｜詳細規則',
+    players: '1～16 人（支援 2～8 位挑戰者輪流計分、隨機抽接唱者，也可開房同步歌單！）',
+    goal: '系統先播放一小段超洗腦副歌，突然切斷停歌後，輪到的挑戰者必須馬上接著唱出下一句歌詞——唱對了才拿分數！',
+    steps: [
+      '【挑選歌單與停歌難度】內建 32 首零版權封鎖 Apple iTunes 30 秒高音質原曲（經典老歌＋流行新歌＋KTV 必唱神曲），也可線上搜歌加進自己的專屬歌單！停歌支援 5 秒地獄、8 秒標準、12 秒佛心與「手動 DJ 切歌」。',
+      '【播副歌 → 突然停歌 → 接唱下一句】按下播放後大家專心跟旋律，音樂驟停瞬間立刻換指定挑戰者開口接唱（可設 10 秒／15 秒倒數壓力計時，也可開盲唱模式停歌前隱藏歌名）！',
+      '【原曲對答案＆唱對才得分】現場裁判可點「🔊 從停歌處播原曲對答案！」核對音準與歌詞，完美唱對 ＋2 分、大致唱對 ＋1 分、唱錯或忘詞 0 分並抽一條爆笑小懲罰；也能切換「🤖 電腦驗詞」用麥克風語音收音或打字自動計算字詞命中率！'
+    ],
+    tips: '🎛️ 最嗨玩法：派一位氣氛組當 DJ 選「手動 DJ 切歌」，故意卡在副歌最高潮前半個字按下「就在這停！」，全場保證笑到岔氣！'
   }
 };
