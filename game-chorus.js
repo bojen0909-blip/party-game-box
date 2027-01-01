@@ -327,7 +327,7 @@ export function initChorusGame(hostApi) {
     filter: 'all', // all | classic | modern | custom
     cutSeconds: 'smart', // 'smart' (精準卡點) | 5 | 8 | 12 | 0 (手動 DJ 切歌)
     singLimit: 15, // 10 | 15 | 0 (0 = 不限時)
-    judgeMode: 'judge', // judge | auto
+    judgeMode: 'both', // both (語音／打字＋裁判雙模式) | auto | judge
     blindMode: false,
     players: [
       { name: '1 號挑戰者', score: 0 },
@@ -349,8 +349,10 @@ export function initChorusGame(hostApi) {
     guessInput: '',
     isListening: false,
     audioEl: null,
+    playSeq: 0,
     stopTimer: null,
     progressTimer: null,
+    unmuteTimer: null,
     singTimer: null,
     recognition: null,
     sessionLocalSongs: [],
@@ -378,6 +380,8 @@ export function initChorusGame(hostApi) {
   function clearAudioTimers() {
     clearTimeout(state.stopTimer);
     state.stopTimer = null;
+    clearTimeout(state.unmuteTimer);
+    state.unmuteTimer = null;
     clearInterval(state.progressTimer);
     state.progressTimer = null;
   }
@@ -396,11 +400,15 @@ export function initChorusGame(hostApi) {
   }
 
   function stopAudioOnly() {
+    state.playSeq += 1;
     clearAudioTimers();
     if (state.audioEl) {
       try { state.audioEl.pause(); } catch {}
+      state.audioEl.muted = false;
       state.audioEl.onloadedmetadata = null;
       state.audioEl.onerror = null;
+      state.audioEl.onended = null;
+      state.audioEl.onseeked = null;
     }
     state.playbackKind = null;
     soundFX.setVideoDucking(false);
@@ -669,6 +677,9 @@ export function initChorusGame(hostApi) {
     state.answerShown = false;
     render();
     startSingCountdown();
+    requestAnimationFrame(() => {
+      document.querySelector('#stage-chorus .chorus-stage-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     showToast(manual ? '✋ 手動切歌！換你接唱下一句！' : '🎯 唱完這句驟停！換你接唱下一句！');
   }
 
@@ -683,6 +694,9 @@ export function initChorusGame(hostApi) {
       state.answerShown = false;
       render();
       startSingCountdown();
+      requestAnimationFrame(() => {
+        document.querySelector('#stage-chorus .chorus-stage-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
       showToast('🎤 本曲為外接音響／純清唱模式，直接開始接唱倒數！');
       return;
     }
@@ -691,124 +705,169 @@ export function initChorusGame(hostApi) {
     soundFX.unlock();
     soundFX.setVideoDucking(true);
     state.playbackKind = kind;
+    const mySeq = state.playSeq;
 
     const audio = ensureAudio();
     audio.loop = false;
     const reqStart = Math.max(0, Number(startSec) || 0);
+    const sameSrc = audio.src === song.previewUrl && audio.readyState >= 1;
 
     const statusEl = $('chorus-play-status');
     if (statusEl) statusEl.textContent = '⏳ 正在載入高音質副歌原曲…';
 
-    const begin = () => {
+    let began = false;
+    let finished = false;
+    let targetEnd = 29.9;
+
+    const finishAtTarget = (useExactTarget = true) => {
+      if (finished || mySeq !== state.playSeq) return;
+      finished = true;
+      const stopPos = useExactTarget ? targetEnd : (audio.currentTime || targetEnd);
+      if (onAutoEnd) {
+        onAutoEnd(stopPos);
+      } else {
+        stopAudioOnly();
+        const st = $('chorus-play-status');
+        if (st) st.textContent = kind === 'verify' ? '✅ 原曲對答案完畢！快給分吧！' : '🎵 片段播放完畢！';
+        renderAuxAudioButtons();
+      }
+    };
+
+    const beginMonitor = () => {
+      if (began || mySeq !== state.playSeq) return;
+      began = true;
+
       const totalDur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 29.9;
       const safeStart = Math.max(0, Math.min(Math.max(0, totalDur - 1.0), reqStart));
       const hasFiniteTarget = Number.isFinite(endSec) && endSec > safeStart;
       const isManualUnlimited = !hasFiniteTarget && (!Number.isFinite(durationSec) || durationSec <= 0);
-      const targetEnd = isManualUnlimited
+      targetEnd = isManualUnlimited
         ? totalDur
         : hasFiniteTarget
           ? Math.min(totalDur, Number(endSec))
           : Math.min(totalDur, safeStart + Number(durationSec));
       const actualDur = Math.max(1.0, targetEnd - safeStart);
 
-      try { audio.currentTime = safeStart; } catch {}
-      let finished = false;
-      const finishAtTarget = (useExactTarget = true) => {
-        if (finished) return;
-        finished = true;
-        const stopPos = useExactTarget ? targetEnd : (audio.currentTime || targetEnd);
-        if (onAutoEnd) {
-          onAutoEnd(stopPos);
-        } else {
-          stopAudioOnly();
-          const st = $('chorus-play-status');
-          if (st) st.textContent = kind === 'verify' ? '✅ 原曲對答案完畢！快給分吧！' : '🎵 片段播放完畢！';
-          renderAuxAudioButtons();
-        }
+      const unmuteAudio = () => {
+        if (mySeq !== state.playSeq) return;
+        clearTimeout(state.unmuteTimer);
+        state.unmuteTimer = null;
+        audio.muted = false;
+        audio.onseeked = null;
       };
 
-      const p = audio.play();
-      const afterPlay = () => {
-        if (safeStart > 0 && Math.abs(audio.currentTime - safeStart) > 0.6) {
-          try { audio.currentTime = safeStart; } catch {}
-        }
-        const barEl = $('chorus-progress-fill');
-        const cdEl = $('chorus-cut-countdown');
-        if (statusEl) {
-          if (kind === 'snippet') {
-            statusEl.textContent = isManualUnlimited
-              ? '🎛️ 手動 DJ 播放中！覺得抓到點就按「就在這停！」'
-              : state.cutSeconds === 'smart'
-                ? `🎯 精準卡點播放中！唱完這句（${actualDur.toFixed(1)} 秒）自動驟停…`
-                : `🎶 副歌播放中！${actualDur.toFixed(1)} 秒後突然停歌…`;
-          } else if (kind === 'replay') {
-            statusEl.textContent = '🔁 重聽剛剛播放的副歌片段…';
-          } else if (kind === 'verify') {
-            statusEl.textContent = '🔊 從停歌處續播原曲對答案中…';
-          } else {
-            statusEl.textContent = '🎉 播放完整 30 秒高潮大合唱！';
-          }
-        }
-
-        // 核心升級：以真實 audio.currentTime 每 35ms 監測精準停歌（不受緩衝與 seek 延遲影響！）
-        state.progressTimer = setInterval(() => {
-          if (finished || state.audioEl !== audio) return;
-          const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : safeStart;
-          const elapsed = Math.max(0, cur - safeStart);
-          const pct = Math.min(100, (elapsed / actualDur) * 100);
-          if (barEl) barEl.style.width = `${pct}%`;
-          if (cdEl) {
-            cdEl.textContent = isManualUnlimited
-              ? `${elapsed.toFixed(1)} 秒`
-              : `${Math.max(0, targetEnd - cur).toFixed(1)} 秒`;
-          }
-          if (!isManualUnlimited && (cur >= targetEnd - 0.03 || audio.ended)) {
-            finishAtTarget(true);
-          } else if (isManualUnlimited && audio.ended) {
-            finishAtTarget(false);
-          }
-        }, 35);
-
-        // 防卡死安全逾時（寬鬆緩衝 15 秒）
-        state.stopTimer = setTimeout(() => {
-          finishAtTarget(false);
-        }, (actualDur + 15) * 1000);
-      };
-
-      if (p && typeof p.then === 'function') {
-        p.then(afterPlay).catch(() => {
-          stopAudioOnly();
-          showToast('⚠️ 請再點一次播放按鈕以解鎖手機音訊！');
-          if (state.phase === 'playing') {
-            state.phase = 'ready';
-            render();
-          }
-        });
+      if (safeStart > 0 && Math.abs((audio.currentTime || 0) - safeStart) > 0.25) {
+        audio.onseeked = unmuteAudio;
+        try { audio.currentTime = safeStart; } catch { unmuteAudio(); }
+        state.unmuteTimer = setTimeout(unmuteAudio, 150);
       } else {
-        afterPlay();
+        unmuteAudio();
+      }
+
+      const barEl = $('chorus-progress-fill');
+      const cdEl = $('chorus-cut-countdown');
+      if (statusEl) {
+        if (kind === 'snippet') {
+          statusEl.textContent = isManualUnlimited
+            ? '🎛️ 手動 DJ 播放中！覺得抓到點就按「就在這停！」'
+            : state.cutSeconds === 'smart'
+              ? `🎯 精準卡點播放中！唱完這句（${actualDur.toFixed(1)} 秒）自動驟停…`
+              : `🎶 副歌播放中！${actualDur.toFixed(1)} 秒後突然停歌…`;
+        } else if (kind === 'replay') {
+          statusEl.textContent = '🔁 重聽剛剛播放的副歌片段…';
+        } else if (kind === 'verify') {
+          statusEl.textContent = '🔊 從停歌處續播原曲對答案中…';
+        } else {
+          statusEl.textContent = '🎉 播放完整 30 秒高潮大合唱！';
+        }
+      }
+
+      const startWallTs = Date.now();
+      audio.onended = () => {
+        if (mySeq === state.playSeq) finishAtTarget(false);
+      };
+
+      // 核心升級：以真實 audio.currentTime 每 35ms 監測精準停歌（加上 seeking 與啟動緩衝保護，避免重聽瞬間誤切！）
+      state.progressTimer = setInterval(() => {
+        if (finished || mySeq !== state.playSeq || state.audioEl !== audio) return;
+        if (audio.ended) {
+          finishAtTarget(false);
+          return;
+        }
+        if (audio.seeking) return;
+
+        const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : safeStart;
+        const justStarted = Date.now() - startWallTs < 250;
+        const inExpectedWindow = cur >= safeStart - 0.5 && cur < targetEnd - 0.2;
+        if (justStarted && !inExpectedWindow) return;
+
+        const elapsed = Math.max(0, cur - safeStart);
+        const pct = Math.min(100, (elapsed / actualDur) * 100);
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (cdEl) {
+          cdEl.textContent = isManualUnlimited
+            ? `${elapsed.toFixed(1)} 秒`
+            : `${Math.max(0, targetEnd - cur).toFixed(1)} 秒`;
+        }
+        if (!isManualUnlimited && cur >= targetEnd - 0.03) {
+          finishAtTarget(true);
+        }
+      }, 35);
+
+      // 防卡死安全逾時（寬鬆緩衝 15 秒）
+      state.stopTimer = setTimeout(() => {
+        if (mySeq === state.playSeq) finishAtTarget(false);
+      }, (actualDur + 15) * 1000);
+    };
+
+    const handlePlayError = () => {
+      if (mySeq !== state.playSeq) return;
+      stopAudioOnly();
+      showToast('⚠️ 請再點一次播放按鈕以解鎖手機音訊！');
+      if (state.phase === 'playing') {
+        state.phase = 'ready';
+        render();
       }
     };
 
-    if (audio.src !== song.previewUrl) {
+    audio.onerror = () => {
+      if (mySeq !== state.playSeq) return;
+      stopAudioOnly();
+      showToast('音檔載入逾時，請確認網路或按「換一首」！');
+      if (state.phase === 'playing') {
+        state.phase = 'ready';
+        render();
+      }
+    };
+
+    // 同步使用者手勢內呼叫 play() 解鎖行動裝置／瀏覽器音訊授權
+    if (sameSrc) {
+      audio.muted = false;
+      try { audio.currentTime = Math.max(0, Math.min(Math.max(0, (audio.duration || 29.9) - 1.0), reqStart)); } catch {}
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (mySeq === state.playSeq) beginMonitor();
+        }).catch(handlePlayError);
+      } else {
+        beginMonitor();
+      }
+    } else {
+      audio.muted = reqStart > 0;
       audio.src = song.previewUrl;
       audio.load();
-    }
-    if (audio.readyState >= 1) {
-      begin();
-    } else {
       audio.onloadedmetadata = () => {
         audio.onloadedmetadata = null;
-        begin();
+        if (mySeq !== state.playSeq) return;
+        beginMonitor();
       };
-      audio.onerror = () => {
-        audio.onerror = null;
-        stopAudioOnly();
-        showToast('音檔載入逾時，請確認網路或按「換一首」！');
-        if (state.phase === 'playing') {
-          state.phase = 'ready';
-          render();
-        }
-      };
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (mySeq !== state.playSeq) return;
+          if (audio.readyState >= 1) beginMonitor();
+        }).catch(handlePlayError);
+      }
     }
   }
 
@@ -1260,12 +1319,15 @@ export function initChorusGame(hostApi) {
   function startVoiceRecognition() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      showToast('此瀏覽器不支援語音辨識，請改用下方文字輸入或切「裁判給分」！');
+      showToast('此瀏覽器不支援語音辨識，請改用下方歌詞輸入框或現場裁判給分！');
       return;
     }
     if (state.isListening) {
       stopSpeech();
       render();
+      if (state.guessInput.trim()) {
+        showToast('🎤 收音完成！按下「🎯 驗收計分！」看命中率！');
+      }
       return;
     }
     stopAudioOnly();
@@ -1285,6 +1347,8 @@ export function initChorusGame(hostApi) {
       state.guessInput = text;
       const inp = $('input-chorus-lyric');
       if (inp) inp.value = text;
+      const st = $('chorus-mic-status');
+      if (st) st.textContent = text ? `👂 辨識中：「${text}」` : '🔴 正在聆聽中… 請對著麥克風唱出下一句！';
     };
     rec.onerror = () => {
       stopSpeech();
@@ -1295,7 +1359,16 @@ export function initChorusGame(hostApi) {
       state.isListening = false;
       state.recognition = null;
       const btn = $('btn-chorus-mic');
-      if (btn) btn.textContent = '🎙️ 語音收音接唱';
+      if (btn) {
+        btn.classList.remove('listening');
+        btn.textContent = '🎙️ 開麥克風接唱（即時語音辨識歌詞）';
+      }
+      const st = $('chorus-mic-status');
+      if (st) {
+        st.textContent = state.guessInput.trim()
+          ? '✅ 收音已填入下方輸入框，按下「🎯 驗收計分！」看分數！'
+          : '💡 點上方麥克風直接開唱，或直接在下方輸入歌詞驗收！';
+      }
     };
     try {
       rec.start();
@@ -1305,6 +1378,47 @@ export function initChorusGame(hostApi) {
       showToast('無法啟動麥克風，請確認瀏覽器麥克風權限！');
       render();
     }
+  }
+
+  function renderLyricBlanksHtml(answer) {
+    const raw = String(answer || '');
+    if (!raw || raw.includes('自訂歌曲未填標準歌詞')) {
+      return `
+        <div class="chorus-blank-box">
+          <div class="chorus-blank-label">🎶 本曲自由接唱模式（請直接唱完下一句，或按原曲對答案！）</div>
+        </div>
+      `;
+    }
+    const cleaned = raw.replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]/g, '').trim();
+    const chars = Array.from(cleaned);
+    let wordCount = 0;
+    const tiles = chars
+      .map((ch) => {
+        if (/\s/.test(ch)) {
+          return '<span class="chorus-blank-punct">&nbsp;</span>';
+        }
+        if (/[，,。！!？?、；;：:·\-_~～…\.「」『』]/.test(ch)) {
+          return `<span class="chorus-blank-punct">${escapeHtml(ch)}</span>`;
+        }
+        wordCount += 1;
+        return '<span class="chorus-blank-slot" aria-hidden="true">＿</span>';
+      })
+      .join('');
+
+    if (!wordCount) {
+      return `
+        <div class="chorus-blank-box">
+          <div class="chorus-blank-label">🎶 準備接唱下一句！唱完可按「原曲對答案」或直接驗收！</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="chorus-blank-box" aria-label="接唱字數提示共 ${wordCount} 字">
+        <div class="chorus-blank-label">🎶 準備接唱下一句（共 <strong>${wordCount}</strong> 字）：</div>
+        <div class="chorus-blank-tiles">${tiles}</div>
+      </div>
+    `;
   }
 
   function render() {
@@ -1369,13 +1483,15 @@ export function initChorusGame(hostApi) {
         </div>
       `;
     } else if (state.phase === 'singing') {
+      const showInputBox = state.judgeMode === 'both' || state.judgeMode === 'auto';
+      const showJudgeBox = state.judgeMode === 'both' || state.judgeMode === 'judge';
       centerStageHtml = `
         <div class="chorus-stage-card singing">
           <div class="chorus-sing-banner">
             <span class="chorus-mic-bounce">🎤</span>
             <div>
-              <strong>音樂驟停！換【${escapeHtml(activePlayer.name)}】接唱！</strong>
-              <small>剛剛停在 ${state.stoppedAt.toFixed(1)} 秒・接唱下一句，唱對才得分！</small>
+              <strong>音樂驟停！換【${escapeHtml(activePlayer.name)}】接唱下一句！</strong>
+              <small>剛剛停在 ${state.stoppedAt.toFixed(1)} 秒・唱對下一句才拿分數！</small>
             </div>
           </div>
 
@@ -1393,6 +1509,27 @@ export function initChorusGame(hostApi) {
               : `<div class="chorus-sing-timer-row"><span>⏱️ 接唱模式：<strong>不限時慢慢唱</strong></span></div>`
           }
 
+          ${renderLyricBlanksHtml(song.lyricAnswer)}
+
+          ${
+            showInputBox
+              ? `<div class="chorus-sing-input-box">
+                  <button type="button" class="btn chorus-mic-btn btn-block ${state.isListening ? 'listening' : ''}" id="btn-chorus-mic">
+                    ${state.isListening ? '🔴 正在收音中… 唱完點我停止！' : '🎙️ 開麥克風接唱（即時語音辨識歌詞）'}
+                  </button>
+                  <div class="chorus-mic-status" id="chorus-mic-status">
+                    ${state.isListening ? '🔴 正在聆聽中… 請對著麥克風唱出下一句！' : '💡 命中率 ≥85% 完美 +2 分 / ≥60% 過關 +1 分，也能直接打字送出：'}
+                  </div>
+                  <form class="chorus-auto-form" id="form-chorus-lyric">
+                    <div class="chorus-input-row">
+                      <input type="text" id="input-chorus-lyric" class="action-input" placeholder="點上方麥克風直接唱，或輸入接唱的下一句歌詞…" value="${escapeHtml(state.guessInput)}" autocomplete="off" />
+                      <button type="submit" class="btn btn-primary chorus-verify-btn">🎯 驗收計分！</button>
+                    </div>
+                  </form>
+                </div>`
+              : ''
+          }
+
           <div class="chorus-aux-grid">
             <button type="button" class="chip-btn" id="btn-chorus-replay">${state.playbackKind === 'replay' ? '⏹ 停止重聽' : '🔁 重聽剛剛副歌'}</button>
             <button type="button" class="chip-btn accent-chip" id="btn-chorus-verify">${state.playbackKind === 'verify' ? '⏹ 停止原曲對答案' : '🔊 從停歌處播原曲對答案！'}</button>
@@ -1404,23 +1541,16 @@ export function initChorusGame(hostApi) {
           ${state.answerShown ? `<div class="chorus-lyric-box answer"><strong>✅ 緊接著要唱的下一句：</strong>${escapeHtml(song.lyricAnswer)}${state.cutSeconds !== 'smart' && song.fullChorus ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(30,27,75,0.28);font-size:0.86rem;"><strong>📜 本段完整副歌參考（手動／固定秒數對照用）：</strong>${escapeHtml(song.fullChorus)}</div><small style="display:block;margin-top:4px;opacity:0.82;">💡 建議按下上方「🔊 從停歌處播原曲對答案！」核對最精準！</small>` : ''}</div>` : ''}
 
           ${
-            state.judgeMode === 'judge'
+            showJudgeBox
               ? `<div class="chorus-judge-panel">
-                  <div class="chorus-judge-hint">👨‍⚖️ 唱對才有分數！請大家評分：</div>
+                  <div class="chorus-judge-hint">${state.judgeMode === 'both' ? '👨‍⚖️ 現場直接清唱？大家聽完也能直接給分：' : '👨‍⚖️ 唱對才有分數！請大家評分：'}</div>
                   <div class="chorus-judge-grid">
                     <button type="button" class="btn btn-success-solid" id="btn-chorus-perfect">🌟 完美唱對<br/><small>+2 分</small></button>
                     <button type="button" class="btn btn-warning-solid" id="btn-chorus-pass">✅ 大致唱對<br/><small>+1 分</small></button>
                     <button type="button" class="btn btn-danger" id="btn-chorus-fail">❌ 唱錯／忘詞<br/><small>0 分</small></button>
                   </div>
                 </div>`
-              : `<form class="chorus-auto-form" id="form-chorus-lyric">
-                  <div class="chorus-judge-hint">🤖 電腦自動驗詞（命中率 ≥85% 完美 +2 分 / ≥60% 過關 +1 分）：</div>
-                  <button type="button" class="btn btn-accent btn-block" id="btn-chorus-mic">${state.isListening ? '⏹ 停止收音（講完了！）' : '🎙️ 語音收音接唱'}</button>
-                  <div style="display:flex;gap:8px;margin-top:8px;">
-                    <input type="text" id="input-chorus-lyric" class="action-input" placeholder="或直接輸入接唱的歌詞…" value="${escapeHtml(state.guessInput)}" autocomplete="off" />
-                    <button type="submit" class="btn btn-primary">驗收！</button>
-                  </div>
-                </form>`
+              : ''
           }
         </div>
       `;
@@ -1537,8 +1667,9 @@ export function initChorusGame(hostApi) {
         <div class="chorus-setting-row">
           <span class="cs-label">⚖️ 判定</span>
           <div class="cs-pills">
-            <button type="button" class="chip-btn ${state.judgeMode === 'judge' ? 'accent-chip' : ''}" data-cjudge="judge">👨‍⚖️ 現場唱＋裁判給分</button>
-            <button type="button" class="chip-btn ${state.judgeMode === 'auto' ? 'accent-chip' : ''}" data-cjudge="auto">🤖 電腦驗詞（語音／打字）</button>
+            <button type="button" class="chip-btn ${state.judgeMode === 'both' ? 'accent-chip' : ''}" data-cjudge="both">🎤 語音／打字＋裁判（推薦）</button>
+            <button type="button" class="chip-btn ${state.judgeMode === 'auto' ? 'accent-chip' : ''}" data-cjudge="auto">🤖 純電腦驗詞</button>
+            <button type="button" class="chip-btn ${state.judgeMode === 'judge' ? 'accent-chip' : ''}" data-cjudge="judge">👨‍⚖️ 純裁判給分</button>
           </div>
         </div>
         <label class="toggle-row" style="margin-top:6px;">
